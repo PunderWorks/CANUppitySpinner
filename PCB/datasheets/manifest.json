@@ -1,0 +1,20 @@
+{
+  "DRV5033": {
+    "fetched": "2026-12-27",
+    "file": "DRV5033.pdf",
+    "sha256": "397f1a51908fee1642a3d52e95977d3d05d35fd75fac769554eece78b4d4aabc",
+    "url": "https://www.ti.com/lit/ds/symlink/drv5033.pdf"
+  },
+  "ESP32": {
+    "fetched": "2026-12-27",
+    "file": "ESP32.pdf",
+    "sha256": "a7917e6b47528c9dcab06837a49d452e582751335797db879f1cf2d17cd29adf",
+    "url": "https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf"
+  },
+  "JST-XH": {
+    "fetched": "2026-11-05",
+    "file": "JST-XH.pdf",
+    "sha256": "9426b136902f11900825077535e5c65032b7fbc31ffb59c5e9e1f463bb20fb90",
+    "url": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+  }
+}

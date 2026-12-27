@@ -1,0 +1,69 @@
+// CAN Uppity CAN Spinner, rotary board: carries the ribbon from the lifter board to the rotary
+// motor, its encoder, the light kit and the home sensor.
+//
+// Same ribbon and motor/light pinouts as the Uppity Spinner rotary board, so it swaps in. The
+// 2-pin limit switch header is replaced by a 3-pin connector for an open-drain Hall sensor.
+//
+// There is deliberately NO pull-up here. RTR_LIMIT ends at a 3.3 V MCU pin, and this board only has
+// 5 V: a pull-up to 5 V would put 5 V on that pin. The pull-up belongs on the lifter board.
+// Numbers and decisions are in ../README.md.
+use "@stackup/passives"
+use "../../libraries/stackup/parts.kdl"
+
+mpn "CC0603KRX7R9BB104" manufacturer="YAGEO" kind=capacitor value="100nF" rated_voltage="50V" {
+    catalog lcsc="C14663"
+}
+mpn "CC0603KRX7R9BB103" manufacturer="YAGEO" kind=capacitor value="10nF" rated_voltage="50V" {
+    catalog lcsc="C100042"
+}
+mpn "0603WAF3300T5E" manufacturer="UNI-ROYAL" kind=resistor value="330Ω" {
+    catalog lcsc="C23138"
+}
+
+design rotary {
+    stock { packages imperial="0603" }
+
+    match placement {
+        when kind=capacitor
+        when value="100nF"
+        set mpn="CC0603KRX7R9BB104"
+    }
+    match placement {
+        when kind=capacitor
+        when value="10nF"
+        set mpn="CC0603KRX7R9BB103"
+    }
+    match placement {
+        when kind=resistor
+        when value="330Ω"
+        set mpn="0603WAF3300T5E"
+    }
+
+    place idc-2x5-latch-side J_LIFTER designator="J1" hand=#true note="Ribbon to the lifter board"
+    place header-2x6-side J_MOTOR designator="J2" hand=#true note="Rotary motor, encoder and light kit"
+    place jst-xh-3-side J_HALL designator="J3" hand=#true \
+        note="Hall sensor: 1 5V, 2 GND, 3 SIG (open-drain). DRV5033 TO-92 lead order"
+
+    // Sensor supply bypass at the connector. The sensor needs its own capacitor at its leads too.
+    place capacitor C_HALL designator="C1" value="100nF" intent=decouple note="Hall supply, at J3"
+    // Series resistor on the sensor side, filter capacitor on the ribbon side.
+    place resistor R_HALL designator="R1" value="330Ω" intent=series note="limits C2 discharge into the sensor"
+    place capacitor C_LIMIT designator="C2" value="10nF" intent=filter note="holds the line against ribbon crosstalk"
+
+    circuit J_LIFTER.1 J_MOTOR.1 name="RTR_ENB"
+    circuit J_LIFTER.2 J_MOTOR.12 name="LKIT_C"
+    circuit J_LIFTER.3 J_MOTOR.3 name="RTR_ENA"
+    circuit J_LIFTER.4 J_MOTOR.10 name="LKIT_B"
+    circuit J_LIFTER.6 J_MOTOR.8 name="LKIT_A"
+    circuit J_LIFTER.9 J_MOTOR.11 name="RMOT2"
+    circuit J_LIFTER.10 J_MOTOR.9 name="RMOT1"
+
+    circuit J_LIFTER.7 J_MOTOR.5 J_MOTOR.6 J_HALL.1 name="5V"
+    circuit J_LIFTER.8 J_MOTOR.2 J_MOTOR.4 J_MOTOR.7 J_HALL.2 name="GND"
+    circuit J_HALL.1 C_HALL J_HALL.2
+
+    circuit J_HALL.3 name="HALL_SIG"
+    circuit J_LIFTER.5 name="RTR_LIMIT"
+    circuit J_HALL.3 R_HALL J_LIFTER.5
+    circuit J_LIFTER.5 C_LIMIT J_LIFTER.8
+}
