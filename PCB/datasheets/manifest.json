@@ -1,20 +1,164 @@
 {
-  "DRV5033": {
-    "fetched": "2026-12-27",
-    "file": "DRV5033.pdf",
-    "sha256": "397f1a51908fee1642a3d52e95977d3d05d35fd75fac769554eece78b4d4aabc",
-    "url": "https://www.ti.com/lit/ds/symlink/drv5033.pdf"
-  },
-  "ESP32": {
-    "fetched": "2026-12-27",
-    "file": "ESP32.pdf",
-    "sha256": "a7917e6b47528c9dcab06837a49d452e582751335797db879f1cf2d17cd29adf",
-    "url": "https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf"
-  },
-  "JST-XH": {
-    "fetched": "2026-11-05",
-    "file": "JST-XH.pdf",
-    "sha256": "9426b136902f11900825077535e5c65032b7fbc31ffb59c5e9e1f463bb20fb90",
-    "url": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
-  }
+ "AP64500": {
+  "fetched": "2026-12-27",
+  "file": "AP64500.pdf",
+  "sha256": "d3bcdc7dd4ca44cb36ef893d3dbfabbd1742dfc736557777868f6ead5d0a98e8",
+  "url": "https://www.diodes.com/assets/Datasheets/AP64500.pdf"
+ },
+ "BSS138": {
+  "fetched": "2026-11-05",
+  "file": "BSS138.pdf",
+  "note": "downloaded by hand in a browser (site blocks automated fetches); copied from DroidCANBridge",
+  "sha256": "49616ccb1c7db6415391f12a707d3b26f51e096be3b84a789f4289e9075eb82f",
+  "url": "https://www.onsemi.com/pub/Collateral/BSS138-D.PDF"
+ },
+ "BZT52": {
+  "fetched": "2026-12-27",
+  "file": "BZT52.pdf",
+  "sha256": "0fbd7d137524820f0160594065cbceb8c6b3188757c328416d08fceb7418202f",
+  "url": "https://www.diodes.com/assets/Datasheets/ds18004.pdf"
+ },
+ "DMP4015SK3": {
+  "fetched": "2026-12-27",
+  "file": "DMP4015SK3.pdf",
+  "sha256": "f496c08b44c5239f1590c98add08c6bfdb129249c56497d1424cb747a9325914",
+  "url": "https://www.diodes.com/assets/Datasheets/DMP4015SK3.pdf"
+ },
+ "DRV5033": {
+  "fetched": "2026-12-27",
+  "file": "DRV5033.pdf",
+  "sha256": "397f1a51908fee1642a3d52e95977d3d05d35fd75fac769554eece78b4d4aabc",
+  "url": "https://www.ti.com/lit/ds/symlink/drv5033.pdf"
+ },
+ "ESP32": {
+  "fetched": "2026-12-27",
+  "file": "ESP32.pdf",
+  "sha256": "a7917e6b47528c9dcab06837a49d452e582751335797db879f1cf2d17cd29adf",
+  "url": "https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf"
+ },
+ "ESP32-S3": {
+  "fetched": "2026-12-03",
+  "file": "ESP32-S3.pdf",
+  "sha256": "2d5a7cb7fd559d8d972bd88db32669c0196d23f22d7afaafb0f63d099b589a3f",
+  "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf"
+ },
+ "ESP32-S3-WROOM-1": {
+  "fetched": "2026-12-03",
+  "file": "ESP32-S3-WROOM-1.pdf",
+  "sha256": "27d71971da07c280c6068d08c74720d1a25b8f20cf8494dc1765bdd28d40d435",
+  "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+ },
+ "IN-PI22TAT": {
+  "fetched": "2026-12-29",
+  "file": "IN-PI22TAT.pdf",
+  "sha256": "66126c969ea0048e0db2490173ec1ac5bddeeb0125606232ad8dff3fc9ca74ee",
+  "url": "https://www.inolux-corp.com/datasheet/SMDLED/Addressable%20LED/IN-PI22TAT5R5G5B.pdf"
+ },
+ "JST-VH": {
+  "fetched": "2026-12-27",
+  "file": "JST-VH.pdf",
+  "sha256": "81749febb7219778f775bff9dd1f486f6ea31aaa0088500936e872308de94e25",
+  "url": "https://www.farnell.com/datasheets/2578200.pdf"
+ },
+ "JST-XH": {
+  "fetched": "2026-11-05",
+  "file": "JST-XH.pdf",
+  "sha256": "9426b136902f11900825077535e5c65032b7fbc31ffb59c5e9e1f463bb20fb90",
+  "url": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
+ },
+ "MF-NSMF": {
+  "fetched": "2026-11-18",
+  "file": "MF-NSMF.pdf",
+  "note": "copied from DroidCANBridge",
+  "sha256": "1e98bb9b863b43db0264681e6fd7683c0ecd033b63683fd8e3d7cab3e9c69bcb",
+  "url": "https://www.bourns.com/docs/Product-Datasheets/mf-nsmf.pdf"
+ },
+ "SMBJ18CA": {
+  "fetched": "2026-12-27",
+  "file": "SMBJ18CA.pdf",
+  "sha256": "752945fa3acaf46947c4f9ffdca98027af4ffb4845c5250713f0b608a547d97f",
+  "url": "https://www.diodes.com/assets/Datasheets/ds19002.pdf"
+ },
+ "SN74LVC2G17": {
+  "fetched": "2026-12-27",
+  "file": "SN74LVC2G17.pdf",
+  "sha256": "84c73b7b93df5604133b04189d2e1a88b27508630be10daea51508ae2d438cc5",
+  "url": "https://www.ti.com/lit/ds/symlink/sn74lvc2g17.pdf"
+ },
+ "SN74LVC3G07": {
+  "fetched": "2026-12-29",
+  "file": "SN74LVC3G07.pdf",
+  "sha256": "d4098f1b5ea6e2ae8f038b228100415b29917bf21a07540488e43845c17e0c78",
+  "url": "https://www.ti.com/lit/ds/symlink/sn74lvc3g07.pdf"
+ },
+ "SRP7050TA": {
+  "fetched": "2026-12-27",
+  "file": "SRP7050TA.pdf",
+  "sha256": "a202cde6a0d07122804bae5c3111fef8a9704c698bfe8a75e89e43bcdaaee2cb",
+  "url": "https://www.bourns.com/docs/Product-Datasheets/SRP7050TA.pdf"
+ },
+ "SRV05-4": {
+  "fetched": "2026-12-27",
+  "file": "SRV05-4.pdf",
+  "sha256": "b178a42209f674245e17fa465fb6663e736f8456eef22efe1948add1ff320cb8",
+  "url": "https://www.onsemi.com/pub/Collateral/SRV05-4-D.PDF"
+ },
+ "SS14": {
+  "fetched": "2026-11-05",
+  "file": "SS14.pdf",
+  "note": "downloaded by hand in a browser (site blocks automated fetches)",
+  "sha256": "1c2e8ca38c0a1afef95e4e329afc215094264244d161999f40765f5ef79d5720",
+  "url": "https://www.lcsc.com/datasheet/lcsc_datasheet_2407101109_MDD-Microdiode-Semiconductor-SS14_C2480.pdf"
+ },
+ "TB9051-carrier-schematic": {
+  "fetched": "2026-12-27",
+  "file": "TB9051-carrier-schematic.pdf",
+  "sha256": "bc12a33dc8323544921b7b1194c47dc0b1148826cafb34dfcf5df0e049aaa302",
+  "url": "https://www.pololu.com/file/0J1514/tb9051ftg-single-brushed-motor-driver-carrier-schematic.pdf"
+ },
+ "TB9051FTG": {
+  "fetched": "2026-12-27",
+  "file": "TB9051FTG.pdf",
+  "sha256": "91e517ae07f9b019e179fa189623669cd517295eb4bb5aa8fabed04fa10d16df",
+  "url": "https://www.pololu.com/file/0J1663/TB9051FTG_datasheet_en_20190206.pdf"
+ },
+ "TCAN334": {
+  "fetched": "2026-11-05",
+  "file": "TCAN334.pdf",
+  "note": "copied from DroidCANBridge",
+  "sha256": "bb89f067e6a7902867bf6b82eaab762167f403ae8464a29ec4f318ab0c71628f",
+  "url": "https://www.ti.com/lit/ds/symlink/tcan334.pdf"
+ },
+ "TE-1761607": {
+  "fetched": "2026-12-29",
+  "file": "TE-1761607.pdf",
+  "note": "customer drawing C-1761607 rev G1",
+  "sha256": "ef402cd443692ce1a983d4f78f7efcd29ca9eeaf1155467f1083a6a68023fc59",
+  "url": "https://www.te.com/commerce/DocumentDelivery/DDEController?Action=srchrtrv&DocNm=1761607&DocType=Customer%20Drawing&DocLang=English&DocFormat=pdf&PartCntxt=1761607-3"
+ },
+ "TLV1117LV": {
+  "fetched": "2026-12-03",
+  "file": "TLV1117LV.pdf",
+  "sha256": "84091b2a9521014cf80b72dca4cf6edf4dba2773d4aaec0d5716dbd1ff412bb8",
+  "url": "https://www.ti.com/lit/ds/symlink/tlv1117lv.pdf"
+ },
+ "TS-1187A": {
+  "fetched": "2026-11-05",
+  "file": "TS-1187A.pdf",
+  "note": "downloaded by hand in a browser (site blocks automated fetches)",
+  "sha256": "64b75233cadaceb75ab3f3e33b532af8d04de98821c910ea13eb76c5fd1eed34",
+  "url": "https://www.lcsc.com/datasheet/lcsc_datasheet_2304140030_XKB-Connection-TS-1187A-B-A-B_C318884.pdf"
+ },
+ "USB4105": {
+  "fetched": "2026-12-03",
+  "file": "USB4105.pdf",
+  "sha256": "fb331fbabee8392ed2937ed757c1610cb0f174b84625147c0b580a18eea8c0e5",
+  "url": "https://gct.co/files/drawings/usb4105.pdf"
+ },
+ "USBLC6-2": {
+  "fetched": "2026-12-03",
+  "file": "USBLC6-2.pdf",
+  "sha256": "bc30154f310cd631043214ed52571daefe04270587ec55072d49a23bd18b9068",
+  "url": "https://www.st.com/resource/en/datasheet/usblc6-2.pdf"
+ }
 }

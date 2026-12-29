@@ -1,36 +1,236 @@
 # Lifter board
 
-Requirements only. Nothing is designed yet.
+Our own ESP32-S3 controller for the periscope, not a copy of the original (decided 2026-12-27). It runs
+the R2UppitySpinner_ALT firmware with a new pin map, keeps the original's off-board connections and
+behavior, and adds CAN and a two-way UART.
 
-## Direction
+**Status:** the circuit is complete in [stackup/](stackup/board.kdl). The KiCad board has its outline and a first
+placement with every part on the front. Nothing is routed: see [Still to do](#still-to-do).
 
-A new ESP32-S3 board that keeps the existing connectors and mechanical fit, not an edit of an existing
-layout:
+## Decisions
 
-- The board in `PeriscopeLifter` (A-Star 328PB, MC33926) can't take CAN: the chip has no CAN controller
-  and all 24 I/O pins are used. It also can't run the ESP32 firmware.
-- The current board (ESP32-WROOM-32E, two TB9051FTG) has no public design files that we could find.
-  Mimir has been asked for them. They would help but aren't needed.
+- **MCU: ESP32-S3-WROOM-1-N8** (8 MB flash, no PSRAM). Don't substitute an R8 module: it uses GPIO35-37
+  inside, and the pin map needs them.
+- **No I/O expander.** The original puts the light kit, triggers and motor enable on a PCF8574. The S3 has
+  just enough pins without it, and the motor enable no longer depends on I2C working.
+- **Motor enable is off by default.** 10 kΩ holds MOTOR_EN low until firmware runs. One pin enables both
+  drivers; their active-low ENB pins are tied to GND.
+- **It bolts in where the original does,** so the outline, holes and connector positions follow the original.
+- **Motor drivers and 5 V regulator are on the board** (changed 2026-12-27 from plug-in Pololu modules), so it can
+  stay the original's size. The cost is that a dead driver needs hot-air rework.
+- **All parts are on the front,** so assembly is single-sided and the clearance behind the board only has to fit
+  solder tails, as on the original.
+- **The antenna overhangs the top edge** by 6 mm (the original's: about 5 mm), so there is no board under or beside it.
+  The ribbon connector's housing is within Espressif's 15 mm clearance, as on the original. The project's copy of the
+  module footprint keeps the copper keep-out but allows that connector.
+- **The layout follows the original** where it can: limits, both 5 V outputs and 12 V down the left edge, ribbon on top,
+  motor and USB on the right. J_LIMIT takes the space of the limit header and the unused trigger socket. The two CAN
+  plugs are on the bottom edge between the screws (decided 2026-12-29).
+- **If space runs short, J_LIMIT can go back to a 2x2 pin header,** as on the original (agreed 2026-12-29).
+- **Light kit outputs: SN74LVC3G07,** open-drain and not inverted, with weak pull-ups like the original's expander, so
+  the firmware's levels carry over (low = on). Pull-ups on its inputs keep the lights off until firmware runs.
+- **Status LED: Inolux IN-PI22TAT5R5G5B,** addressable, stocked at all four distributors. It runs from VSYS so it works
+  on USB, and Q_LED shifts its data up from 3.3 V.
+- **Drivers: two TB9051FTG,** the chip on the original's Pololu 2997 modules, so the firmware's motor tuning
+  should carry over.
+- **5 V regulator: AP64500,** using its datasheet's 12 V to 5 V circuit. Rate it at 4 A continuous, 5 A peak.
+- **Off-board plugs are keyed JST.** XH for signals and 5 V, VH for the 12 V input because XH is only rated 3 A
+  per contact. Two exceptions: the ribbon keeps its own connector, and the lifter motor keeps a pin header (decided
+  2026-12-29) because Pololu's motor lead comes with a Dupont socket fitted.
+- **No I2C, RC input or trigger inputs** (decided 2026-12-29). They aren't used, and the space is needed. The
+  original's 5-pin socket below LIMIT is the trigger input (In A, In B, In C): grounding combinations of them runs
+  stored sequences. UART and Wi-Fi commands can still run sequences.
+- **Top and bottom limits are plain switches to GND.** Only the rotary home sensor is a Hall sensor.
+- **Reverse polarity on the 12 V input** is blocked by a P-channel MOSFET (Q_REV, DMP4015SK3) that protects the
+  whole board. The TVS is on the input side to protect Q_REV
+  too, so it must stay bidirectional.
+- **Fuse the 12 V lead at its source** (10 A). There is no fuse on the board.
+- **USB-C on the S3's own USB,** so no CH340. USB powers the logic only, not the motors or 5 V outputs.
+- **CAN is CANtina's circuit:** TCAN334G, two JST-XH (1 CAN_GND, 2 CANL, 3 CANH), 120 Ω on a jumper.
+- **UART:** two sockets wired in parallel, for daisy-chaining.
+- **5V on every plug is an output.** Never feed 5 V in.
 
-## Requirements
+## Connectors
 
-- **MCU:** ESP32-S3. On the original ESP32's standard pin map, only GPIO4 is unassigned and not a strap
-  pin, while UART TX and CAN TX/RX need three. The firmware will need porting to the S3.
-- **CAN:** CANtina's circuit: TCAN334G, two JST-XH connectors (1 CAN_GND, 2 CANL, 3 CANH), 120 Ω
-  terminator on a jumper. Support PunderCAN's safety stop.
-- **UART:** TX and RX on a header with 5V and GND. The current board is receive-only.
-- **I2C:** keep it broken out.
-- **Motor drivers:** two Pololu TB9051FTG modules, as the firmware expects.
-- **Power:** 12 V in, Pololu 5 V regulator module, 5 V output terminals.
-- **Other inputs to keep:** lifter motor and encoder, top and bottom limits, the A/B/C trigger inputs,
-  RC PPM, status LED.
-- **Ribbon:** same pinout as the rotary board's J1. The two ends may be numbered in opposite order:
-  check the real cable.
-- **RTR_LIMIT:** pull-up to 3.3 V here, 4.7 kΩ to 10 kΩ. See the [rotary board](../rotary/README.md).
-- **3.3 V safety:** encoders, light kit, limits, I2C and UART may see 5 V. Each one needs a checked level.
+| Ref | Plug | Pins |
+|---|---|---|
+| J_PWR | JST VH 2, right-angle | 1 12V, 2 GND |
+| J_LMOT | 1x6 pin header, 2.54 mm, right-angle | 1 white ENA, 2 yellow ENB, 3 blue 5V, 4 green GND, 5 black motor 1, 6 red motor 2 |
+| J_RIBBON | 2x5 latched ribbon header, right-angle | 1 RMOT1, 2 RMOT2, 3 GND, 4 5V, 5 LKIT_A, 6 RTR_LIMIT, 7 LKIT_B, 8 RTR_ENA, 9 LKIT_C, 10 RTR_ENB |
+| J_5V1, J_5V2 | JST XH 2 | 1 5V out, 2 GND. 3 A each at most, 4 A in total with everything else on 5 V |
+| J_LIMIT | JST XH 5 | 1 top switch, 2 GND, 3 empty, 4 bottom switch, 5 GND |
+| J_UART1, J_UART2 | JST XH 4 | 1 GND, 2 5V out, 3 RX, 4 TX |
+| J_CAN1, J_CAN2 | JST XH 3 | 1 CAN_GND, 2 CANL, 3 CANH |
 
-## Questions to settle first
+- **Placement:** J_LMOT goes where the original's is, facing the right edge, with pin 1 (white) at the top. J_PWR
+  goes on the left edge, below J_5V1 and J_5V2. J_LIMIT is in the top left corner. J_RIBBON is on the top edge and opens toward it,
+  with its notch facing away from the board.
+- **Both pin orders come from the labels on the original board** (photos, 2026-12-29). Seen from the front, the
+  ribbon's top row is OUT2, +5V, LMT, ENA, ENB and its bottom row OUT1, GND, A, B, C, the same as Greg's board.
+- **White is encoder A here.** The original labels that pin ENA. Pololu calls white output B, and Greg's older
+  board has the two encoder lines swapped.
+- **The motor header has no key.** Plugged in backwards it puts motor voltage on the encoder and can destroy it.
+  Print the wire colors beside the pins.
+- **The ribbon is not a pin 1 to pin 1 cable.** Lifter pin n goes to rotary pin 11-n, so a ready-made ribbon cable
+  is a reversed one. Print this on both boards.
+- The limits use the only 5-pin plug on purpose. As a 4-pin plug it would fit a UART socket, where a switch
+  would short 5 V to GND.
+- Existing cables need new ends: 12 V, 5 V, limits and UART.
+- The termination and UART level jumpers stay as plain pin headers.
 
-- Which outline and mounting holes: the current ESP32 board's or Greg's?
-- Should the top and bottom lifter limits also get Hall sensor connectors?
-- Is the SD card variant needed? It changes the firmware's pin map.
+## Pin map
+
+| Use | GPIO | Original (standard build) |
+|---|---|---|
+| Lifter encoder A, B | 2, 1 | 34, 35 |
+| Lifter PWM1, PWM2, DIAG | 9, 10, 11 | 32, 33, 36 |
+| Lifter top, bottom limit | 4, 5 | 18, 19 |
+| Rotary encoder A, B | 41, 42 | 27, 13 |
+| Rotary PWM1, PWM2, DIAG | 12, 13, 14 | 25, 26, 39 |
+| Rotary limit | 38 | 23 |
+| Motor enable | 21 | Expander 4 (and inverted on 5) |
+| Light kit A, B, C | 35, 36, 37 | Expander 1, 2, 3 |
+| Status LED | 8 | 5 |
+| UART TX, RX | 39, 40 | 0 (not wired), 16 |
+| CAN TX, RX | 48, 47 | none |
+| USB D-, D+ | 19, 20 | Fixed on the S3 |
+| Boot button | 0 | |
+| Left alone | 3, 45, 46 | Boot straps |
+| Spare | 6, 7, 15, 16, 17, 18, 43, 44 | 43 prints the boot log at every reset |
+
+- GPIO1-18 are driven low for about 60 µs at power-up, and GPIO18 also high (ESP32-S3 datasheet, Table
+  2-2). GPIO21 isn't in that table, so the motors can't twitch.
+- Most of these can swap during layout. Update this table and the firmware's `pin-map.h` together.
+
+## Numbers
+
+| Check | Result | Limit |
+|---|---|---|
+| VSYS | 4.20 to 5.25 V from the 5 V rail, down to 3.85 V on 4.4 V USB | LDO input 5.5 V max |
+| 3.3 V load, worst case | about 0.42 A: S3 340 mA in Wi-Fi transmit, CAN 60 mA, the rest under 20 mA | LDO 1 A |
+| LDO headroom on USB | 0.50 V | about 0.23 V typical dropout at 500 mA |
+| LDO heat at that peak | 0.8 W at 5.25 V in. The average is far lower | Give the tab copper |
+| 12 V input | 9 to 17 V | TVS stands off 18 V and clamps at 29.2 V; regulator 40 V, drivers 28 V (40 V for 0.5 s) |
+| 12 V reversed | the board sees 0 V, down to -29 V in | Q_REV is rated 40 V |
+| Q_REV loss | 0.8 W or less at 10 A | 36 °C/W on 1 inch² of copper |
+| Q_REV gate in a 29.2 V surge | 12.6 V | 25 V |
+| 5 V rail | 4.83 to 5.10 V | drivers need 4.5 to 5.5 V |
+| 5 V regulator heat, 40 °C air | 94 °C junction at 4 A, 118 °C at 5 A | 125 °C |
+| 5 V inductor peak at 5 A | 6.5 A | chip limit 6.8 A minimum, inductor saturates at 12 A |
+| Motor current | drivers give 2.6 A continuous each and start limiting at about 6.5 A | 37D lifter motor stalls at 5.5 A |
+| Driver inputs | 2.38 V high, 0.33 V low, worst case | VIH 1.75 V, VIL 0.75 V |
+| DIAG at the MCU | 3.20 V or more when high | VIH 2.44 V |
+| USB power only | up to 4.3 mA from the MCU into the unpowered drivers | limited by 4.7 kΩ per input |
+| Encoder low, with motor noise | 0.27 V lifter, 0.71 V rotary | VT- 0.8 V |
+| Encoder high, with motor noise | 4.2 V | VT+ 2.0 V |
+| Limit release | 1.5 ms to a valid high | 5 ms (our target) |
+| Light kit output low | 0.4 V or less at 16 mA. 0.53 V at the light kit, through the rotary board's 2.2 kΩ | 0.8 V (5 V TTL input, assumed) |
+| Status LED data | 0.22 to 5.21 V at 5.25 V VSYS, pulses within 25 ns | VIL 1.68 V, VIH 3.57 V, ±150 ns |
+| Status LED supply on 4.4 V USB | 3.85 V | rated 3.5 to 5.5 V, but specified from 4.5 V, so it may be dim |
+| UART TX low, 5 V setting | about 0.4 V | 1.5 V (5 V AVR input) |
+| UART TX high, 3.3 V setting | 3.25 V or more | 3.0 V (5 V AVR input) |
+| UART rise time constant, 100 pF cable | 0.5 µs or less | 8.7 µs per bit at 115200 baud |
+
+The reverse and Q_REV rows are simulated by `scripts/spice/lifter_power.py` with a generic MOSFET model.
+The encoder, limit and LED data rows are simulated, and the driver and 5 V rows calculated, by `scripts/spice/lifter_inputs.py`.
+Motor noise is 12 V edges through an assumed 50 pF. Without the 1 nF capacitors the encoder checks fail.
+
+J_VIO sets the UART level. 3.3 V is the default, and in that position RX also accepts a 5 V sender. Use
+5 V only for devices that need it.
+
+## Firmware changes needed
+
+Nothing here has been compiled for the S3 yet.
+
+- An ESP32-S3 environment in `platformio.ini`, without `-mfix-esp32-psram-cache-issue`.
+- A third section in `pin-map.h` with the table above, and no `USE_I2C_GPIO_EXPANDER`.
+- **Remove or guard `Wire.begin()`** in `setup()`. With no pins given, the S3 uses GPIO8 and 9, which here are the
+  status LED and lifter PWM1.
+- Trigger and RC code made optional: `PIN_INPUT_A` to `C` and `PIN_PPMIN_RC` don't exist here. `readInputHeaders()`
+  must return 0, and RC mode must stay off.
+- `PIN_MOTOR_ENB` made optional: the firmware drives it now, and this board has no such pin.
+- USB serial on the S3's own USB (`ARDUINO_USB_CDC_ON_BOOT`).
+- Reversed-ribbon check before the rotary motor is first enabled: with MOTOR_EN off, switch LKIT_C on and off. If
+  RTR_ENB follows it, the motor winding is joining them and the plug is on backwards: keep the motor off and
+  report it. This is the only protection for an original rotary board. It needs the motor plugged in.
+- PunderCAN: node ID, commands and status, and its safety stop.
+
+## Still to do
+
+- **Route it:** 4 layers, signal / GND / PWR / signal. Jessica is routing it. Net classes for power, USB and CAN are set. The regulator's
+  VIN, SW and GND loop comes first (AP64500 datasheet, Figure 32), then thermal vias and copper for U_5V, Q_REV,
+  U_3V3 and both motor drivers.
+- **Silkscreen:** plug labels, motor wire colors, "brown wire at ENB", polarity, board name and revision. The default
+  labels overlap and cause all the current DRC warnings.
+- **3D models** are missing for the 12 V and button parts, the regulator and the status LED.
+
+## Reversed ribbon
+
+A home-made cable with one plug crimped on backwards burnt out the light kit twice. The plugs are keyed, but that
+can't stop a plug being crimped the wrong way round. A correct cable joins lifter pin n to rotary pin 11-n. A
+reversed one joins pin n to pin n, so the 12 V motor drive lands on LKIT_C and RTR_ENB, and 5V on LKIT_B.
+
+**Decided 2026-12-27:** keep the original 10-wire ribbon and pinout, so people can swap boards, and make a reversed
+cable harmless instead. A symmetric 14-wire pinout was considered and dropped for that reason.
+
+- **Rotary board:** 2.2 kΩ in series with each encoder and light kit line, and a clamp array on four of them.
+- **Lifter board:** clamp arrays on the ribbon's logic lines, and a 5 V tolerant buffer on the home sensor line.
+
+Simulated by `scripts/spice/reversed_ribbon.py`, with a stand-in light kit and encoder:
+
+| Reversed, worst case | Original wiring | Ours | Limit |
+|---|---|---|---|
+| Light kit pin, 12 V supply | 820 mA | 2.5 mA | 10 mA (our target) |
+| Lifter logic, 17 V supply | | 5.9 V | 6.5 V |
+| Series resistors, 17 V supply | | 0.12 W (1206) | 0.25 W |
+
+The periscope won't work with the cable reversed, but nothing should be damaged. **An original rotary board has no
+such resistors,** so with one of those only the [firmware check](#firmware-changes-needed) protects the lights.
+
+## Measured on the original (2026-12-29)
+
+| | |
+|---|---|
+| Outline | 82.7 mm wide, 54.5 mm tall |
+| Screw holes, seen from the front | centers 21.9 and 59.65 mm from the left edge (37.75 mm apart) |
+| Hole height | center 2.3 to 2.4 mm above the bottom edge, hole about 3.4 mm, from the first photo. Judged by eye as 3 mm with the screws in. Greg's older board has 3.5 mm |
+| Screw size | 3 mm |
+| Ribbon cable | brown wire at the ENB end of both boards, so lifter pin n reaches rotary pin 11-n as designed (photos) |
+| Rotary board | Greg's, version 1.0. Its labels match our J1 pinout |
+| Ribbon connector | top edge, center 41.5 mm from the left, housing overhanging the edge (photo, within about 1 mm) |
+| Wi-Fi module | center 21 mm from the left, antenna overhanging the top edge by about 5 mm (photo) |
+| Limit header | 2x2 pins in the top left corner, with the trigger socket right below it (photo) |
+| Motor plug | right edge, center about 30 mm below the top (same photo) |
+
+**Screw holes are upright slots,** 3.2 mm wide and 4.0 mm tall, centered 2.65 mm above the bottom edge. They take a 3 mm
+screw centered anywhere from 2.15 to 3.15 mm up. They leave 0.65 mm of board below, the same as the original's holes.
+
+The photo numbers come from flattening the first photo to the measured outline. The screw hole spacing it gives is
+within 0.5 mm of the calipers.
+
+## Measurements still needed
+
+1. **LIMIT header:** which two pins are the top switch and which are GND.
+2. **RTR_LIMIT:** where ribbon RTR_LIMIT goes (ESP32 GPIO23 or the expander's pin 10), and its idle voltage.
+3. **Light kit A, B, C:** voltage when idle, light kit connected. The expander's supply voltage too.
+
+## Bench checks
+
+- First power-up on a current-limited supply with no motors, ribbon or other plugs: check 5 V and 3.3 V, then
+  load 5 V to 4 A and check the regulator's temperature and ripple. Its loop has not been simulated.
+- Check MOTOR_EN stays low through reset, and that the lifter starts upward. If a motor runs backwards, swap its
+  two PWM pins in the firmware's `pin-map.h`.
+
+## Parts to watch
+
+Stock checked 2026-12-27 unless noted.
+
+| Part | Stock |
+|---|---|
+| TB9051FTG,EL | Mouser 3,143, DigiKey 1,381, LCSC and JLCPCB 134. The only source is Toshiba |
+| AP64500SP-13 | DigiKey 34,949, JLCPCB 5,446, LCSC 4,396, Mouser 870 |
+| SN74LVC3G07DCTR | Mouser 2,149, DigiKey 3,661, LCSC and JLCPCB 17,734 (checked 2026-12-29) |
+| IN-PI22TAT5R5G5B status LED | Mouser 10,394, DigiKey 57,919, LCSC 6,022, JLCPCB 6,100 (checked 2026-12-29) |
+| 1761607-3 ribbon header. 2-1761607-3 is the same part in blue | Mouser 352 (1,170 due 2027-01-25), DigiKey 92, LCSC and JLCPCB 0. About $7 (checked 2026-12-29) |
+| 61300611021 motor header | Mouser 9,647, DigiKey 3,717, JLCPCB 22. Any 1x6 right-angle header fits (checked 2026-12-29) |
+| SRP7050TA-3R3M | DigiKey 1,483, LCSC 20, Mouser 0 (3,199 due 2026-12-29) |

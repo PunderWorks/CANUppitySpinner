@@ -19,6 +19,9 @@ mpn "CC0603KRX7R9BB103" manufacturer="YAGEO" kind=capacitor value="10nF" rated_v
 mpn "0603WAF3300T5E" manufacturer="UNI-ROYAL" kind=resistor value="330Ω" {
     catalog lcsc="C23138"
 }
+mpn "0603WAF2201T5E" manufacturer="UNI-ROYAL" kind=resistor value="2.2kΩ" {
+    catalog lcsc="C4190"
+}
 
 design rotary {
     stock { packages imperial="0603" }
@@ -50,11 +53,36 @@ design rotary {
     place resistor R_HALL designator="R1" value="330Ω" intent=series note="limits C2 discharge into the sensor"
     place capacitor C_LIMIT designator="C2" value="10nF" intent=filter note="holds the line against ribbon crosstalk"
 
-    circuit J_LIFTER.1 J_MOTOR.1 name="RTR_ENB"
-    circuit J_LIFTER.2 J_MOTOR.12 name="LKIT_C"
-    circuit J_LIFTER.3 J_MOTOR.3 name="RTR_ENA"
-    circuit J_LIFTER.4 J_MOTOR.10 name="LKIT_B"
-    circuit J_LIFTER.6 J_MOTOR.8 name="LKIT_A"
+    // Reversed ribbon: a plug crimped on backwards joins lifter pin n to pin n here instead of 11-n, which puts the 12 V
+    // motor drive on LKIT_C and RTR_ENB and burns out the light kit. Each logic line has 2.2 kΩ in series,
+    // and D1 clamps the four that can see 5 V or more to this board's own rails. R2 and R3 are 1206 because
+    // they carry the motor voltage (0.13 W at 17 V). scripts/spice/reversed_ribbon.py checks it.
+    // Don't replace these resistors with links.
+    place resistor R_ENB designator="R2" value="2.2kΩ" mpn="1206W4F2201T5E" manufacturer="UNI-ROYAL" lcsc=C17948 \
+        footprint="Resistor_SMD:R_1206_3216Metric" intent=protection note="1206: sees 12 V if the ribbon is reversed"
+    place resistor R_LKC designator="R3" value="2.2kΩ" mpn="1206W4F2201T5E" manufacturer="UNI-ROYAL" lcsc=C17948 \
+        footprint="Resistor_SMD:R_1206_3216Metric" intent=protection note="1206: sees 12 V if the ribbon is reversed"
+    place resistor R_ENA designator="R4" value="2.2kΩ" mpn="0603WAF2201T5E" intent=protection
+    place resistor R_LKB designator="R5" value="2.2kΩ" mpn="0603WAF2201T5E" intent=protection
+    place resistor R_LKA designator="R6" value="2.2kΩ" mpn="0603WAF2201T5E" intent=protection
+    place srv05-4 D_CLAMP designator="D1" note="between the resistors and J2"
+    circuit J_LIFTER.1 name="RTR_ENB"
+    circuit J_LIFTER.2 name="LKIT_C"
+    circuit J_LIFTER.3 name="RTR_ENA"
+    circuit J_LIFTER.4 name="LKIT_B"
+    circuit J_LIFTER.6 name="LKIT_A"
+    circuit J_LIFTER.1 R_ENB J_MOTOR.1
+    circuit J_LIFTER.2 R_LKC J_MOTOR.12
+    circuit J_LIFTER.3 R_ENA J_MOTOR.3
+    circuit J_LIFTER.4 R_LKB J_MOTOR.10
+    circuit J_LIFTER.6 R_LKA J_MOTOR.8
+    circuit J_MOTOR.1 D_CLAMP.IO1 name="MTR_ENB"
+    circuit J_MOTOR.3 D_CLAMP.IO2 name="MTR_ENA"
+    circuit J_MOTOR.10 D_CLAMP.IO3 name="LIGHT_B"
+    circuit J_MOTOR.12 D_CLAMP.IO4 name="LIGHT_C"
+    circuit J_MOTOR.8 name="LIGHT_A"
+    circuit D_CLAMP.VP J_LIFTER.7
+    circuit D_CLAMP.VN J_LIFTER.8
     circuit J_LIFTER.9 J_MOTOR.11 name="RMOT2"
     circuit J_LIFTER.10 J_MOTOR.9 name="RMOT1"
 
