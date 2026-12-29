@@ -19,8 +19,28 @@ The change is J3: a 3-pin Hall sensor connector in place of the 2-pin limit swit
 | 9 | RMOT2 | 11 |
 | 10 | RMOT1 | 9 |
 
+**Other rotary boards.** Checked in the published board files on 2026-12-29:
+
+| J1 pin | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Ours, Greg's, Mimir's since October 2021 | ENB | C | ENA | B | LIMIT | A | 5V | GND | MOT2 | MOT1 |
+| Mimir's June 2021 | C | ENB | B | ENA | A | LIMIT | GND | 5V | MOT1 | MOT2 |
+
+- Mimir's connector is on the opposite side of the board from Greg's, so from the front its pads are the mirror image.
+- A cable made for the June 2021 board must not be used with ours. Mimir's README gives the same warning.
+- Every published lifter board has the same ribbon pinout, and ours matches it.
+- Mimir's V3 rotary has no published files, so its pin order is unconfirmed.
+
 **J3 Hall sensor** (JST-XH, mates with XHP-3): 1 = 5V, 2 = GND, 3 = signal. This is the lead order of
 a TO-92 DRV5033.
+
+## Reversed-ribbon protection
+
+R2 to R6 (2.2 kΩ) and D1 (SRV05-4) keep a ribbon with one plug crimped on backwards from burning out the light kit or
+encoder. R2 and R3 are 1206 because they then carry the motor voltage. **Don't replace them with links.** The
+reasoning and numbers are in the [lifter README](../lifter/README.md#reversed-ribbon).
+
+A light kit input reads 0.53 V when on (with an assumed 20 kΩ pull-up in the light kit). Check it on the real one.
 
 ## Hall sensor input
 
@@ -63,19 +83,26 @@ datasheet gives only 45 kΩ typical.
 | J2 | Würth 61301221021 | Mouser 1,481, DigiKey 3,717. Alternative: XFCN PZ254R-12-12P (LCSC C492434) |
 | J3 | JST S3B-XH-A(LF)(SN) | LCSC 49,880. Mouser 0, more due 2027-01-26 |
 | C1, C2, R1 | 0603 passives | In stock at JLCPCB. C2 is an Extended part, C1 and R1 are Basic |
+| D1 | onsemi SRV05-4MR6T1G | Mouser 131, DigiKey 52,500, LCSC 5,390, JLCPCB 5,605 |
+| R2, R3 | UNI-ROYAL 1206W4F2201T5E | Mouser 25,000, LCSC 109,600, JLCPCB 155,842 |
+| R4, R5, R6 | UNI-ROYAL 0603WAF2201T5E | LCSC 1,435,000. JLCPCB Basic |
 | Sensor (off-board) | DRV5033AJQLPGM | Mouser 2,996, DigiKey 3,464, LCSC 4,525 |
 
 ## Open items
 
-- [ ] **Ribbon pinout:** check the real cable and lifter board with a meter. Mimir's 2021 boards changed
-      the pin order from the older ones.
+- [x] **Ribbon cable:** the original lifter, the cable and the installed rotary board (Greg's version 1.0) all match this
+      design (photos, 2026-12-29). The brown wire is at the ENB end of both connectors, so lifter pin n reaches J1 pin 11-n.
+- [ ] **Ribbon label:** print "brown wire at ENB" beside J1, and the same on the lifter board.
 - [ ] **Stock lifter pull-up:** find out whether the current ESP32 lifter board has a pull-up on
       RTR_LIMIT, and to what voltage. The firmware turns on the internal one.
-- [ ] **J1 fit:** the hole pattern matches the original board, but the KiCad footprint hasn't been
-      checked against TE's drawing (the download was refused). J1 has no 3D model.
-- [ ] **J1 current:** TE rates it at 1 A per contact, and each motor lead uses one contact. Compare
-      with the rotary motor's running and stall current.
+- [x] **J1 fit:** the footprint is now drawn from TE's drawing (`PCB/datasheets/TE-1761607.pdf`). The holes are where
+      they were, but the housing is 20.3 mm wide, not 32 mm. Its 3D model is built from the
+      same drawing by `scripts/pcb/ribbon_header_model.py`.
+- [ ] **J1 current:** TE rates it at 1 A per contact, and each motor lead uses one contact. Pololu
+      lists the 12 V rotary motor (#4847) at 0.3 A with no load and 5.0 A stalled. Measure the running current.
 - [ ] **J3 clearance:** its front edge crosses the board edge. Check the plug clears the printed mount.
+- [ ] **Place the new parts:** D1 and R2 to R6 are synced but parked to the right of the board. Place them between
+      J1 and J2.
 - [ ] **Layout:** route it, add ground pours, labels and logo. It was created as a 2-layer board; the
       original has 4.
 - [ ] **Bench:** set the firmware's rotary limit polarity, measure the magnet's trigger width, and check

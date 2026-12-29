@@ -6,7 +6,7 @@ UART and a Hall sensor for rotary home.
 | Board | Status |
 |---|---|
 | [Rotary](PCB/rotary/README.md) | Circuit done and simulated. Parts placed, not routed |
-| [Lifter](PCB/lifter/README.md) | Requirements only, no design yet |
+| [Lifter](PCB/lifter/README.md) | Circuit done, parts placed, not routed |
 
 Each board's circuit is written in [Stackup](https://github.com/stackup-eda/stackup) KDL. There are no
 KiCad schematics. The layout is in KiCad 10, linked by a `.stackup_sch` file and synced with the

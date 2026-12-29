@@ -1,0 +1,587 @@
+// CAN Uppity CAN Spinner, lifter board: our own ESP32-S3 controller for the periscope. It runs the
+// R2UppitySpinner_ALT firmware with a new pin map, keeps the original board's off-board connections and
+// adds CAN and a two-way UART.
+//
+// Decisions and numbers are in ../README.md.
+//
+// Don't rename the design: footprint UUIDs derive from its name.
+use "@stackup/passives"
+use "@stackup/types"
+use "@stackup/micro/esp32s3"
+use "@stackup/bus/can/tcan334g"
+use "@stackup/connector/usb-c"
+use "@stackup/connector/header"
+use "@stackup/connector/jumper"
+use "@stackup/discrete/diode/usblc6"
+use "@stackup/discrete/fet/bss138"
+use "../../libraries/stackup/parts.kdl"
+
+// One part number per value, the same as CANtina's.
+mpn "CC0603KRX7R9BB104" manufacturer="YAGEO" kind=capacitor value="100nF" rated_voltage="50V" {
+    catalog lcsc="C14663"
+}
+mpn "CC0603KRX7R9BB102" manufacturer="YAGEO" kind=capacitor value="1nF" rated_voltage="50V" {
+    catalog lcsc="C100040"
+}
+mpn "0603WAF2200T5E" manufacturer="UNI-ROYAL" kind=resistor value="220Ω" {
+    catalog lcsc="C22962"
+}
+mpn "0603WAF1582T5E" manufacturer="UNI-ROYAL" kind=resistor value="15.8kΩ" {
+    catalog lcsc="C22880"
+}
+mpn "0603WAF2212T5E" manufacturer="UNI-ROYAL" kind=resistor value="22.1kΩ" {
+    catalog lcsc="C25961"
+}
+mpn "0603WAF1153T5E" manufacturer="UNI-ROYAL" kind=resistor value="115kΩ" {
+    catalog lcsc="C22783"
+}
+mpn "0603WAF2003T5E" manufacturer="UNI-ROYAL" kind=resistor value="200kΩ" {
+    catalog lcsc="C25811"
+}
+mpn "CC0603JRNPO9BN390" manufacturer="YAGEO" kind=capacitor value="39pF" rated_voltage="50V" {
+    catalog lcsc="C107049"
+}
+mpn "CC0603KRX7R9BB272" manufacturer="YAGEO" kind=capacitor value="2.7nF" rated_voltage="50V" {
+    catalog lcsc="C107085"
+}
+mpn "CL32B226KAJNNNE" manufacturer="Samsung Electro-Mechanics" kind=capacitor value="22µF" rated_voltage="25V" {
+    catalog lcsc="C309062"
+}
+mpn "CL10A105KB8NNNC" manufacturer="Samsung Electro-Mechanics" kind=capacitor value="1µF" rated_voltage="50V" {
+    catalog lcsc="C15849"
+}
+mpn "CL21A106KAYNNNE" manufacturer="Samsung Electro-Mechanics" kind=capacitor value="10µF" rated_voltage="25V" {
+    catalog lcsc="C15850"
+}
+mpn "1206B472K102NT" manufacturer="FH (Guangdong Fenghua)" kind=capacitor value="4.7nF" rated_voltage="1kV" {
+    catalog lcsc="C9192"
+}
+mpn "0805W8F1200T5E" manufacturer="UNI-ROYAL" kind=resistor value="120Ω" {
+    catalog lcsc="C17437"
+}
+mpn "0603WAF1001T5E" manufacturer="UNI-ROYAL" kind=resistor value="1kΩ" {
+    catalog lcsc="C21190"
+}
+mpn "0603WAF4701T5E" manufacturer="UNI-ROYAL" kind=resistor value="4.7kΩ" {
+    catalog lcsc="C23162"
+}
+mpn "0603WAF5101T5E" manufacturer="UNI-ROYAL" kind=resistor value="5.1kΩ" {
+    catalog lcsc="C23186"
+}
+mpn "0603WAF1002T5E" manufacturer="UNI-ROYAL" kind=resistor value="10kΩ" {
+    catalog lcsc="C25804"
+}
+mpn "0603WAF4702T5E" manufacturer="UNI-ROYAL" kind=resistor value="47kΩ" {
+    catalog lcsc="C25819"
+}
+mpn "0603WAF1003T5E" manufacturer="UNI-ROYAL" kind=resistor value="100kΩ" {
+    catalog lcsc="C25803"
+}
+mpn "0603WAF1004T5E" manufacturer="UNI-ROYAL" kind=resistor value="1MΩ" {
+    catalog lcsc="C22935"
+}
+
+design lifter {
+    stock { packages imperial="0603" }
+
+    match placement {
+        when kind=capacitor
+        when value="100nF"
+        set mpn="CC0603KRX7R9BB104"
+    }
+    match placement {
+        when kind=capacitor
+        when value="1nF"
+        set mpn="CC0603KRX7R9BB102"
+    }
+    match placement {
+        when kind=resistor
+        when value="220Ω"
+        set mpn="0603WAF2200T5E"
+    }
+    match placement {
+        when kind=resistor
+        when value="15.8kΩ"
+        set mpn="0603WAF1582T5E"
+    }
+    match placement {
+        when kind=resistor
+        when value="22.1kΩ"
+        set mpn="0603WAF2212T5E"
+    }
+    match placement {
+        when kind=resistor
+        when value="115kΩ"
+        set mpn="0603WAF1153T5E"
+    }
+    match placement {
+        when kind=resistor
+        when value="200kΩ"
+        set mpn="0603WAF2003T5E"
+    }
+    match placement {
+        when kind=capacitor
+        when value="39pF"
+        set mpn="CC0603JRNPO9BN390"
+    }
+    match placement {
+        when kind=capacitor
+        when value="2.7nF"
+        set mpn="CC0603KRX7R9BB272"
+    }
+    match placement {
+        when kind=capacitor
+        when value="22µF"
+        set mpn="CL32B226KAJNNNE"
+    }
+    match placement {
+        when kind=capacitor
+        when value="1µF"
+        set mpn="CL10A105KB8NNNC"
+    }
+    match placement {
+        when kind=capacitor
+        when value="10µF"
+        set mpn="CL21A106KAYNNNE"
+    }
+    match placement {
+        when kind=capacitor
+        when value="4.7nF"
+        set mpn="1206B472K102NT"
+    }
+    match placement {
+        when kind=resistor
+        when value="120Ω"
+        set mpn="0805W8F1200T5E"
+    }
+    match placement {
+        when kind=resistor
+        when value="1kΩ"
+        set mpn="0603WAF1001T5E"
+    }
+    match placement {
+        when kind=resistor
+        when value="4.7kΩ"
+        set mpn="0603WAF4701T5E"
+    }
+    match placement {
+        when kind=resistor
+        when value="5.1kΩ"
+        set mpn="0603WAF5101T5E"
+    }
+    match placement {
+        when kind=resistor
+        when value="10kΩ"
+        set mpn="0603WAF1002T5E"
+    }
+    match placement {
+        when kind=resistor
+        when value="47kΩ"
+        set mpn="0603WAF4702T5E"
+    }
+    match placement {
+        when kind=resistor
+        when value="100kΩ"
+        set mpn="0603WAF1003T5E"
+    }
+    match placement {
+        when kind=resistor
+        when value="1MΩ"
+        set mpn="0603WAF1004T5E"
+    }
+
+    // ── 12 V input and 5 V ───────────────────────────────────────────────────────────────
+    // 12 V nominal, 17 V at most (the TVS stands off 18 V). Fuse the supply lead at the source, 10 A.
+    // Reverse polarity: high-side P-MOSFET, drain to the input, source to the board, gate pulled to GND.
+    // Reversed, the body diode blocks and VGS is 0, so nothing past Q_REV sees it. The zener limits VGS in a
+    // surge. The TVS is on the input side, so it also protects Q_REV; it must be bidirectional there.
+    // scripts/spice/lifter_power.py checks it.
+    place jst-vh-2-side J_PWR hand=#true note="12 V in: 1 = 12 V, 2 = GND. VH because XH is only 3 A"
+    place tvs-smbj18ca D_12V note="12 V surge clamp"
+    circuit J_PWR.1 D_12V.a Q_REV.drain name="12V_IN"
+    place dmp4015sk3 Q_REV note="reverse polarity; give the drain tab copper"
+    place zener-bzt52c12 D_REV note="VGS clamp"
+    place resistor R_REV value="100kΩ" note="Q_REV gate to GND"
+    circuit Q_REV.source D_REV.k U_5V.VIN name="12V"
+    circuit Q_REV.gate D_REV.a R_REV.a name="REV_GATE"
+    circuit R_REV.b U_3V3.GND
+    set J_PWR.1 net.voltage min="9V" max="17V"
+
+    // 5 V, 5 A peak and about 4 A continuous (heat): the AP64500 datasheet's 12 V to 5 V circuit (Figure 1, Table 1)
+    // at 500 kHz, with 3.3 µH for its 3.6 µH. VOUT = 0.8 V x (1 + 115/22.1) = 4.96 V, ±2.7 % worst case.
+    place ap64500 U_5V note="keep the VIN, SW and GND loop tight; vias under the pad"
+    nc U_5V.EN note="floating is allowed: starts on its own (datasheet p. 3)"
+    place cap-10u-50v C_5V_IN1 note="50 V, because the input can surge to 29 V"
+    place cap-10u-50v C_5V_IN2 note="50 V, because the input can surge to 29 V"
+    place capacitor C_5V_IN3 value="100nF" note="closest to VIN"
+    circuit U_5V.VIN C_5V_IN1.a C_5V_IN2.a C_5V_IN3.a
+    circuit C_5V_IN1.b C_5V_IN2.b C_5V_IN3.b U_3V3.GND
+    place capacitor C_5V_BST value="100nF"
+    place ind-3u3-srp7050ta L_5V
+    circuit U_5V.SW C_5V_BST.b L_5V.a name="SW_5V"
+    circuit U_5V.BST C_5V_BST.a name="BST_5V"
+    circuit L_5V.b C_5V_OUT1.a C_5V_OUT2.a C_5V_OUT3.a D_5V.a
+    place capacitor C_5V_OUT1 value="22µF" footprint="Capacitor_SMD:C_1210_3225Metric"
+    place capacitor C_5V_OUT2 value="22µF" footprint="Capacitor_SMD:C_1210_3225Metric"
+    place capacitor C_5V_OUT3 value="22µF" footprint="Capacitor_SMD:C_1210_3225Metric"
+    circuit C_5V_OUT1.b C_5V_OUT2.b C_5V_OUT3.b U_3V3.GND
+    place resistor R_5V_FB1 value="115kΩ"
+    place resistor R_5V_FB2 value="22.1kΩ"
+    circuit D_5V.a R_5V_FB1 U_5V.FB
+    circuit U_5V.FB R_5V_FB2 U_3V3.GND
+    place resistor R_5V_RT value="200kΩ" note="500 kHz"
+    circuit U_5V.RT R_5V_RT U_3V3.GND
+    place resistor R_5V_COMP value="15.8kΩ"
+    place capacitor C_5V_COMP1 value="2.7nF"
+    place capacitor C_5V_COMP2 value="39pF"
+    circuit U_5V.COMP R_5V_COMP C_5V_COMP1 U_3V3.GND
+    circuit U_5V.COMP C_5V_COMP2 U_3V3.GND
+    circuit U_5V.GND U_5V.EP U_3V3.GND
+
+    place jst-xh-2 J_5V1 hand=#true note="5 V out, 3 A at most: 1 = 5 V, 2 = GND. Output only"
+    place jst-xh-2 J_5V2 hand=#true note="5 V out, 3 A at most: 1 = 5 V, 2 = GND. Output only"
+    circuit J_5V1.1 J_5V2.1 D_5V.a
+
+    // ── Logic supply ─────────────────────────────────────────────────────────────────────
+    // The 5 V regulator and USB each feed VSYS through an SS14 (VF <= 0.55 V at 1 A), so
+    // neither back-feeds the other. USB runs the logic only: never the motors or the 5 V outputs.
+    // VSYS is 4.20 V (4.75 - 0.55) to 5.25 V from the regulator, and down to 3.85 V on 4.4 V USB.
+    place ss14 D_5V note="5V rail to VSYS"
+    place ss14 D_USB note="USB to VSYS"
+    circuit D_5V.a name="5V"
+    set D_5V.a net.voltage min="4.75V" max="5.25V"
+    circuit D_5V.b U_3V3.in.rail name="VSYS"
+    set U_3V3.in.rail net.voltage min="3.85V" max="5.25V"
+    circuit J_USB.vbus.rail D_USB U_3V3.in.rail
+    set J_USB.vbus.rail net.name "VBUS"
+    place decouple C_VSYS node=U_3V3.in.rail rail=U_3V3.in value="10µF" \
+        footprint="Capacitor_SMD:C_0805_2012Metric" anchor=U_3V3.IN note="LDO input"
+
+    place tlv1117lv33 U_3V3 note="give the tab copper"
+    set U_3V3.out.rail net.name "+3V3"
+    place decouple C_3V3 node=U_3V3.out.rail rail=U_3V3.out value="10µF" \
+        footprint="Capacitor_SMD:C_0805_2012Metric" anchor=U_3V3.OUT note="LDO output; needs >= 1 µF"
+
+    // ── USB-C ────────────────────────────────────────────────────────────────────────────
+    // Programming and the serial console on the S3's own USB, so no CH340.
+    place usb-c-receptacle J_USB package=usb4105
+    place pull-down R_CC1 node=J_USB.CC1 rail=J_USB.vbus value="5.1kΩ"
+    place pull-down R_CC2 node=J_USB.CC2 rail=J_USB.vbus value="5.1kΩ"
+    nc J_USB.SBU1 J_USB.SBU2 note="USB 2.0 only"
+    place resistor R_SHIELD value="1MΩ" note="USB shield bleed to GND"
+    place capacitor C_SHIELD value="4.7nF" footprint="Capacitor_SMD:C_1206_3216Metric" note="USB shield to GND, 1 kV"
+    circuit J_USB.SHIELD R_SHIELD.a C_SHIELD.a name="USB_SHIELD"
+    circuit R_SHIELD.b C_SHIELD.b U_3V3.GND
+    connect usb from=J_USB to=U_MCU
+    place usblc6 U_USB_ESD package=sot23-6 lcsc=C7519 vbus=J_USB.vbus
+    circuit J_USB.D- U_USB_ESD.IO1 name="USB_DM"
+    circuit J_USB.D+ U_USB_ESD.IO2 name="USB_DP"
+
+    // ── MCU ──────────────────────────────────────────────────────────────────────────────
+    // N8: 8 MB flash, no PSRAM. The firmware uses no PSRAM, and the pin map needs IO35-37, so an R8
+    // module must NOT be substituted: it uses those three pins inside.
+    // The part's own supply block is replaced so the 10 µF is the same 0805 part as the rest.
+    place esp32-s3-wroom-1 U_MCU package=n8 footprint="CANUppity:ESP32-S3-WROOM-1_AntennaOverEdge" v3v3=U_3V3.out { without supply }
+    place bulk C_MCU1 node="U_MCU.3V3" rail=U_3V3.out value="10µF" \
+        footprint="Capacitor_SMD:C_0805_2012Metric" anchor="U_MCU.3V3" note="Wi-Fi transmit bursts"
+    place decouple C_MCU2 node="U_MCU.3V3" rail=U_3V3.out value="100nF" anchor="U_MCU.3V3"
+    nc U_MCU.IO3 U_MCU.IO45 U_MCU.IO46 note="boot straps, left at their reset defaults"
+    nc U_MCU.TXD0 U_MCU.RXD0 note="spare. TXD0 prints the ROM boot log at every reset"
+
+    place ts-1187a SW_RESET note="reset"
+    circuit U_MCU.EN SW_RESET U_3V3.GND
+    place ts-1187a SW_BOOT note="hold through reset for USB download mode"
+    circuit U_MCU.IO0 SW_BOOT U_3V3.GND
+
+    // Pin map. GPIO1-18 are driven low for about 60 µs at power-up (GPIO18
+    // also high; ESP32-S3 datasheet, Table 2-2), so the motor enable is on GPIO21, which isn't listed.
+    nc U_MCU.IO6 U_MCU.IO7 U_MCU.IO15 U_MCU.IO16 U_MCU.IO17 U_MCU.IO18 note="spare: no triggers, RC or I2C on this board"
+
+    // Motors stay off through reset, boot and a crashed or unprogrammed MCU.
+    place pull-down R_MOTOR_EN node=U_MCU.IO21 rail=U_3V3.out value="10kΩ" note="motors off until firmware runs"
+    set U_MCU.IO21 net.name "MOTOR_EN"
+
+    // ── Motor drivers ────────────────────────────────────────────────────────────────────
+    // Two TB9051FTG, the same chip as the original's Pololu modules, so the firmware's motor tuning carries over.
+    // EN is active high and off by default; ENB is tied low. OCC low: an over-current fault stays off until
+    // MOTOR_EN toggles, as on the modules. DIAG is open-drain, pulled up to 3.3 V.
+    // The 4.7 kΩ resistors matter on USB power alone: the drivers are then unpowered, and they limit what
+    // the MCU can push into them.
+    place tb9051ftg U_LIFT note="lifter motor driver. Thermal vias and wide copper on GND"
+    circuit Q_REV.source U_LIFT.VBAT
+    circuit D_5V.a U_LIFT.VCC
+    circuit U_LIFT.ENB U_LIFT.OCC U_LIFT.TEST1 U_LIFT.TEST2 U_LIFT.AGND U_LIFT.PGND U_LIFT.EP U_3V3.GND
+    nc U_LIFT.NC6 U_LIFT.NC10 U_LIFT.NC26 note="must be left open"
+    place cap-100u-35v C_LIFT_BULK note="motor supply, at VBAT"
+    circuit U_LIFT.VBAT C_LIFT_BULK.a
+    circuit C_LIFT_BULK.b U_3V3.GND
+    place capacitor C_LIFT_VB1 value="100nF" note="at pins 11 and 12"
+    place capacitor C_LIFT_VB2 value="100nF" note="at pins 24 and 25"
+    circuit U_LIFT.VBAT C_LIFT_VB1 U_3V3.GND
+    circuit U_LIFT.VBAT C_LIFT_VB2 U_3V3.GND
+    place capacitor C_LIFT_VCC1 value="100nF" note="at pin 2"
+    place capacitor C_LIFT_VCC2 value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric"
+    circuit U_LIFT.VCC C_LIFT_VCC1 U_LIFT.AGND
+    circuit U_LIFT.VCC C_LIFT_VCC2 U_LIFT.AGND
+    place resistor R_LIFT_OCM value="220Ω" note="current monitor load. Test point only"
+    circuit U_LIFT.OCM R_LIFT_OCM U_3V3.GND
+    place resistor R_LIFT_PWM1 value="4.7kΩ"
+    place resistor R_LIFT_PWM2 value="4.7kΩ"
+    circuit U_MCU.IO9 R_LIFT_PWM1 U_LIFT.PWM1
+    circuit U_MCU.IO10 R_LIFT_PWM2 U_LIFT.PWM2
+    set U_MCU.IO9 net.name "LIFT_PWM1"
+    set U_MCU.IO10 net.name "LIFT_PWM2"
+    place resistor R_LIFT_EN value="4.7kΩ"
+    circuit U_MCU.IO21 R_LIFT_EN U_LIFT.EN
+    place resistor R_LIFT_DIAG value="10kΩ" intent=pull-up
+    circuit U_3V3.out.rail R_LIFT_DIAG U_LIFT.DIAG
+    circuit U_LIFT.DIAG U_MCU.IO11 name="LIFT_DIAG"
+    circuit U_LIFT.OUT1 name="LMOT1"
+    circuit U_LIFT.OUT2 name="LMOT2"
+
+    place tb9051ftg U_RTR note="rotary motor driver. Thermal vias and wide copper on GND"
+    circuit Q_REV.source U_RTR.VBAT
+    circuit D_5V.a U_RTR.VCC
+    circuit U_RTR.ENB U_RTR.OCC U_RTR.TEST1 U_RTR.TEST2 U_RTR.AGND U_RTR.PGND U_RTR.EP U_3V3.GND
+    nc U_RTR.NC6 U_RTR.NC10 U_RTR.NC26 note="must be left open"
+    place cap-100u-35v C_RTR_BULK note="motor supply, at VBAT"
+    circuit U_RTR.VBAT C_RTR_BULK.a
+    circuit C_RTR_BULK.b U_3V3.GND
+    place capacitor C_RTR_VB1 value="100nF" note="at pins 11 and 12"
+    place capacitor C_RTR_VB2 value="100nF" note="at pins 24 and 25"
+    circuit U_RTR.VBAT C_RTR_VB1 U_3V3.GND
+    circuit U_RTR.VBAT C_RTR_VB2 U_3V3.GND
+    place capacitor C_RTR_VCC1 value="100nF" note="at pin 2"
+    place capacitor C_RTR_VCC2 value="10µF" footprint="Capacitor_SMD:C_0805_2012Metric"
+    circuit U_RTR.VCC C_RTR_VCC1 U_RTR.AGND
+    circuit U_RTR.VCC C_RTR_VCC2 U_RTR.AGND
+    place resistor R_RTR_OCM value="220Ω" note="current monitor load. Test point only"
+    circuit U_RTR.OCM R_RTR_OCM U_3V3.GND
+    place resistor R_RTR_PWM1 value="4.7kΩ"
+    place resistor R_RTR_PWM2 value="4.7kΩ"
+    circuit U_MCU.IO12 R_RTR_PWM1 U_RTR.PWM1
+    circuit U_MCU.IO13 R_RTR_PWM2 U_RTR.PWM2
+    set U_MCU.IO12 net.name "RTR_PWM1"
+    set U_MCU.IO13 net.name "RTR_PWM2"
+    place resistor R_RTR_EN value="4.7kΩ"
+    circuit U_MCU.IO21 R_RTR_EN U_RTR.EN
+    place resistor R_RTR_DIAG value="10kΩ" intent=pull-up
+    circuit U_3V3.out.rail R_RTR_DIAG U_RTR.DIAG
+    circuit U_RTR.DIAG U_MCU.IO14 name="RTR_DIAG"
+    circuit U_RTR.OUT1 name="RMOT1"
+    circuit U_RTR.OUT2 name="RMOT2"
+
+    // ── Encoders ─────────────────────────────────────────────────────────────────────────
+    // The encoders run on 5 V and drive 0 to 5 V. Each channel goes through 1 kΩ and 1 nF (motor noise from
+    // the shared cable) into a 5 V tolerant Schmitt buffer on 3.3 V. scripts/spice/lifter_inputs.py checks it.
+    place lvc2g17 U_LENC note="lifter encoder"
+    circuit U_3V3.out.rail U_LENC.vcc.rail
+    circuit U_LENC.vcc.gnd U_3V3.GND
+    place decouple C_LENC node=U_LENC.vcc.rail rail=U_3V3.out value="100nF" anchor=U_LENC.5
+    place resistor R_LENC_APU value="10kΩ" intent=pull-up
+    place resistor R_LENC_A value="1kΩ"
+    place capacitor C_LENC_A value="1nF"
+    circuit D_5V.a R_LENC_APU R_LENC_A.a
+    circuit R_LENC_A.a name="LIFT_ENA_5V"
+    circuit R_LENC_A.b U_LENC.A1 C_LENC_A.a name="LIFT_ENA_F"
+    circuit C_LENC_A.b U_3V3.GND
+    circuit U_LENC.Y1 U_MCU.IO2 name="LIFT_ENA"
+    place resistor R_LENC_BPU value="10kΩ" intent=pull-up
+    place resistor R_LENC_B value="1kΩ"
+    place capacitor C_LENC_B value="1nF"
+    circuit D_5V.a R_LENC_BPU R_LENC_B.a
+    circuit R_LENC_B.a name="LIFT_ENB_5V"
+    circuit R_LENC_B.b U_LENC.A2 C_LENC_B.a name="LIFT_ENB_F"
+    circuit C_LENC_B.b U_3V3.GND
+    circuit U_LENC.Y2 U_MCU.IO1 name="LIFT_ENB"
+
+    place lvc2g17 U_RENC note="rotary encoder"
+    circuit U_3V3.out.rail U_RENC.vcc.rail
+    circuit U_RENC.vcc.gnd U_3V3.GND
+    place decouple C_RENC node=U_RENC.vcc.rail rail=U_3V3.out value="100nF" anchor=U_RENC.5
+    place resistor R_RENC_APU value="47kΩ" intent=pull-up
+    place resistor R_RENC_A value="1kΩ"
+    place capacitor C_RENC_A value="1nF"
+    circuit D_5V.a R_RENC_APU R_RENC_A.a
+    circuit R_RENC_A.a name="RTR_ENA_5V"
+    circuit R_RENC_A.b U_RENC.A1 C_RENC_A.a name="RTR_ENA_F"
+    circuit C_RENC_A.b U_3V3.GND
+    circuit U_RENC.Y1 U_MCU.IO41 name="RTR_ENA"
+    place resistor R_RENC_BPU value="47kΩ" intent=pull-up
+    place resistor R_RENC_B value="1kΩ"
+    place capacitor C_RENC_B value="1nF"
+    circuit D_5V.a R_RENC_BPU R_RENC_B.a
+    circuit R_RENC_B.a name="RTR_ENB_5V"
+    circuit R_RENC_B.b U_RENC.A2 C_RENC_B.a name="RTR_ENB_F"
+    circuit C_RENC_B.b U_3V3.GND
+    circuit U_RENC.Y2 U_MCU.IO42 name="RTR_ENB"
+
+    // The rotary pull-ups are 47 kΩ because the rotary board has 2.2 kΩ in series with each line.
+    // Ribbon clamps: with a ribbon plug crimped on backwards, its logic lines can rise above 5 V.
+    place srv05-4 D_RIBBON note="at the ribbon connector"
+    place srv05-4 D_RIBBON2 note="at the ribbon connector"
+    circuit D_RIBBON2.VP D_5V.a
+    circuit D_RIBBON2.VN U_3V3.GND
+    circuit D_RIBBON2.IO1 name="LKIT_A_RIB"
+    nc D_RIBBON2.IO3 D_RIBBON2.IO4 note="spare lines"
+    circuit D_RIBBON.VP D_5V.a
+    circuit D_RIBBON.VN U_3V3.GND
+    circuit D_RIBBON.IO1 R_RENC_A.a
+    circuit D_RIBBON.IO2 R_RENC_B.a
+    circuit D_RIBBON.IO3 name="LKIT_B_RIB"
+    circuit D_RIBBON.IO4 name="LKIT_C_RIB"
+
+    // ── Light kit outputs ────────────────────────────────────────────────────────────────
+    // Three lines select the light show: low = on. Open-drain with a weak pull-up, like the original's PCF8574, and
+    // not inverted, so the firmware's levels carry over. The outputs stand 6.5 V, which a reversed ribbon needs.
+    // The input pull-ups keep the lights off until firmware runs.
+    place lvc3g07 U_LKIT note="light kit outputs"
+    circuit U_3V3.out.rail U_LKIT.vcc.rail
+    circuit U_LKIT.vcc.gnd U_3V3.GND
+    place decouple C_LKIT node=U_LKIT.vcc.rail rail=U_3V3.out value="100nF" anchor=U_LKIT.8
+    place resistor R_LKIT_A_IN value="10kΩ" intent=pull-up
+    place resistor R_LKIT_B_IN value="10kΩ" intent=pull-up
+    place resistor R_LKIT_C_IN value="10kΩ" intent=pull-up
+    circuit U_3V3.out.rail R_LKIT_A_IN U_LKIT.A1
+    circuit U_3V3.out.rail R_LKIT_B_IN U_LKIT.A2
+    circuit U_3V3.out.rail R_LKIT_C_IN U_LKIT.A3
+    circuit U_MCU.IO35 U_LKIT.A1 name="LKIT_A"
+    circuit U_MCU.IO36 U_LKIT.A2 name="LKIT_B"
+    circuit U_MCU.IO37 U_LKIT.A3 name="LKIT_C"
+    place resistor R_LKIT_A_PU value="4.7kΩ" intent=pull-up
+    place resistor R_LKIT_B_PU value="4.7kΩ" intent=pull-up
+    place resistor R_LKIT_C_PU value="4.7kΩ" intent=pull-up
+    circuit U_3V3.out.rail R_LKIT_A_PU U_LKIT.Y1
+    circuit U_3V3.out.rail R_LKIT_B_PU U_LKIT.Y2
+    circuit U_3V3.out.rail R_LKIT_C_PU U_LKIT.Y3
+    circuit U_LKIT.Y1 D_RIBBON2.IO1
+    circuit U_LKIT.Y2 D_RIBBON.IO3
+    circuit U_LKIT.Y3 D_RIBBON.IO4
+
+    // ── Status LED ───────────────────────────────────────────────────────────────────────
+    // On VSYS so it also works on USB. It needs up to 3.6 V for a high (0.68 x VDD), more than the S3 gives, so
+    // Q_LED shifts the data up to VSYS, like the UART. scripts/spice/lifter_inputs.py checks the pulse widths.
+    place led-in-pi22tat D_LED note="status LED, visible from the front"
+    circuit U_3V3.in.rail D_LED.VDD
+    circuit D_LED.VSS U_3V3.GND
+    nc D_LED.DOUT note="only one LED"
+    place decouple C_LED node=D_LED.VDD rail=U_3V3.in value="100nF" anchor=D_LED.VDD
+    place bss138 Q_LED manufacturer="Diodes Incorporated" mpn="BSS138-7-F" mouser="621-BSS138-7-F" digikey="BSS138-FDICT-ND" lcsc=C40912
+    circuit U_3V3.out.rail Q_LED.GATE
+    circuit U_MCU.IO8 Q_LED.SOURCE name="STATUS_LED"
+    place resistor R_LED_PU value="1kΩ" intent=pull-up
+    circuit U_3V3.in.rail R_LED_PU Q_LED.DRAIN
+    place resistor R_LED value="220Ω" note="the LED datasheet asks for 200 Ω to 2 kΩ in series (p. 7)"
+    circuit Q_LED.DRAIN R_LED.a name="LED_DATA"
+    circuit R_LED.b D_LED.DIN name="LED_DIN"
+
+    // Rotary home sensor, through a 5 V tolerant buffer because a reversed ribbon can put about
+    // 6 V on the sensor line. The Hall sensor is open-drain, so its pull-up to 3.3 V is here.
+    place lvc2g17 U_SENSE note="home sensor; second half spare"
+    circuit U_3V3.out.rail U_SENSE.vcc.rail
+    circuit U_SENSE.vcc.gnd U_3V3.GND
+    place decouple C_SENSE node=U_SENSE.vcc.rail rail=U_3V3.out value="100nF" anchor=U_SENSE.5
+    place resistor R_RLIM_PU value="4.7kΩ" intent=pull-up
+    circuit U_3V3.out.rail R_RLIM_PU U_SENSE.A1
+    circuit U_SENSE.A1 D_RIBBON2.IO2 name="RTR_LIMIT_RIB"
+    circuit U_SENSE.Y1 U_MCU.IO38 name="RTR_LIMIT"
+    circuit U_SENSE.A2 U_3V3.GND
+    nc U_SENSE.4 note="spare half, input tied to GND"
+
+    // Lifter motor plug: a plain pin header, because Pololu's motor lead comes with a Dupont socket fitted. It goes
+    // where the original's is, facing the right edge, pin 1 (white) at the top. The original's labels are ENA, ENB,
+    // +5V, GND, MOTOR1, MOTOR2, so white is encoder A here although Pololu calls it B. Greg's older board has the
+    // two encoder lines the other way round.
+    // The header has no key: the silkscreen must show the wire colors.
+    place header-1x6-side J_LMOT hand=#true \
+        note="lifter motor: 1 white ENA, 2 yellow ENB, 3 blue 5V, 4 green GND, 5 black motor 1, 6 red motor 2"
+    circuit J_LMOT.1 R_LENC_A.a
+    circuit J_LMOT.2 R_LENC_B.a
+    circuit J_LMOT.3 D_5V.a
+    circuit J_LMOT.5 U_LIFT.OUT1
+    circuit J_LMOT.6 U_LIFT.OUT2
+
+    // Ribbon to the rotary board, same header as the rotary's J1. The pin order is read from the original board's
+    // own labels. It is the reverse of J1's: pin n here goes to J1 pin 11-n, so a ready-made pin 1 to pin 1 cable is wrong.
+    place idc-2x5-latch-side J_RIBBON hand=#true note="ribbon to the rotary board; opens toward the top edge"
+    circuit J_RIBBON.1 U_RTR.OUT1
+    circuit J_RIBBON.2 U_RTR.OUT2
+    circuit J_RIBBON.4 D_5V.a
+    circuit J_RIBBON.5 D_RIBBON2.IO1
+    circuit J_RIBBON.6 D_RIBBON2.IO2
+    circuit J_RIBBON.7 D_RIBBON.IO3
+    circuit J_RIBBON.8 R_RENC_A.a
+    circuit J_RIBBON.9 D_RIBBON.IO4
+    circuit J_RIBBON.10 R_RENC_B.a
+
+    // ── Lifter limits ────────────────────────────────────────────────────────────────────
+    // Plain switches to GND, normally open or closed (a firmware setting). The only 5-pin plug on the board, so it
+    // can't go into a UART socket, where a switch would short 5 V to GND.
+    place jst-xh-5 J_LIMIT hand=#true note="limits: 1-2 top switch, 3 empty, 4-5 bottom switch; 2 and 5 are GND"
+    nc J_LIMIT.3 note="spare contact"
+    place resistor R_TOP_PU value="10kΩ" intent=pull-up
+    place resistor R_TOP value="1kΩ"
+    place capacitor C_TOP value="100nF"
+    circuit U_3V3.out.rail R_TOP_PU J_LIMIT.1
+    circuit J_LIMIT.1 R_TOP.a name="LIFT_TOP_SW"
+    circuit R_TOP.b C_TOP.a U_MCU.IO4 name="LIFT_TOP"
+    circuit C_TOP.b U_3V3.GND
+    place resistor R_BOT_PU value="10kΩ" intent=pull-up
+    place resistor R_BOT value="1kΩ"
+    place capacitor C_BOT value="100nF"
+    circuit U_3V3.out.rail R_BOT_PU J_LIMIT.4
+    circuit J_LIMIT.4 R_BOT.a name="LIFT_BOT_SW"
+    circuit R_BOT.b C_BOT.a U_MCU.IO5 name="LIFT_BOT"
+    circuit C_BOT.b U_3V3.GND
+
+    // ── CAN ──────────────────────────────────────────────────────────────────────────────
+    // CANtina's circuit: classic CAN at 1 Mbit/s, two connectors in parallel, a PTC between the bus
+    // ground and ours, and a termination jumper. TXD floats high at reset (the TCAN334G pulls it up), so
+    // the board never disturbs a live bus.
+    place tcan334g U_CAN footprint="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm" digikey="296-49940-1-ND" lcsc=C189939 vcc=U_3V3.out
+    nc U_CAN.STB U_CAN.SHDN note="internal pull-downs hold normal mode (TCAN334 Table 4-1)"
+    circuit U_MCU.IO48 U_CAN.TXD name="CAN_TX"
+    circuit U_CAN.RXD U_MCU.IO47 name="CAN_RX"
+    place jst-xh-3 J_CAN1 hand=#true note="CAN in: 1 CAN_GND, 2 CANL, 3 CANH"
+    place jst-xh-3 J_CAN2 hand=#true note="CAN out (daisy chain): 1 CAN_GND, 2 CANL, 3 CANH"
+    circuit U_CAN.CANH J_CAN1.3 J_CAN2.3 name="CANH"
+    circuit U_CAN.CANL J_CAN1.2 J_CAN2.2 name="CANL"
+    place ptc-mf-nsmf020x F_CAN_GND note="CAN bus ground to board GND"
+    circuit J_CAN1.1 J_CAN2.1 F_CAN_GND.1 name="CAN_GND"
+    place resistor R_TERM value="120Ω" footprint="Resistor_SMD:R_0805_2012Metric" note="bus terminator"
+    place jumper J_TERM manufacturer=XFCN mpn="PZ254V-11-02P" lcsc=C492401 hand=#true value="TERM"
+    circuit U_CAN.CANH R_TERM J_TERM U_CAN.CANL
+
+    // ── UART ─────────────────────────────────────────────────────────────────────────────
+    // Two identical sockets, so devices can daisy-chain as on the original board. 5V is an output.
+    // One BSS138 shifter each way. J_VIO sets the level: 3.3 V (default) also accepts a 5 V sender.
+    place jst-xh-4 J_UART1 hand=#true note="UART: 1 GND, 2 5V out, 3 RX (into this board), 4 TX (out)"
+    place jst-xh-4 J_UART2 hand=#true note="UART daisy chain, same pins as J_UART1"
+    circuit J_UART1.2 J_UART2.2 D_5V.a
+    place conn-1x3 J_VIO footprint="Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical" \
+        manufacturer=XFCN mpn="PZ254V-11-03P" lcsc=C2937625 hand=#true value="3V3 | VIO | 5V"
+    circuit U_3V3.out.rail J_VIO.1
+    circuit U_3V3.in.rail J_VIO.3
+    set J_VIO.2 net.name "UART_VIO"
+    place bss138 Q_TX manufacturer="Diodes Incorporated" mpn="BSS138-7-F" mouser="621-BSS138-7-F" digikey="BSS138-FDICT-ND" lcsc=C40912
+    place bss138 Q_RX manufacturer="Diodes Incorporated" mpn="BSS138-7-F" mouser="621-BSS138-7-F" digikey="BSS138-FDICT-ND" lcsc=C40912
+    circuit U_3V3.out.rail Q_TX.GATE Q_RX.GATE
+    place pull-up R_TX_3V3 node=U_MCU.IO39 rail=U_3V3.out value="4.7kΩ"
+    place resistor R_TX_VIO value="1kΩ" intent=pull-up
+    circuit U_MCU.IO39 Q_TX.SOURCE name="UART_TX_3V3"
+    circuit J_VIO.2 R_TX_VIO Q_TX.DRAIN
+    circuit Q_TX.DRAIN J_UART1.4 J_UART2.4 name="UART_TX"
+    place pull-up R_RX_3V3 node=U_MCU.IO40 rail=U_3V3.out value="4.7kΩ"
+    place resistor R_RX_VIO value="4.7kΩ" intent=pull-up
+    circuit U_MCU.IO40 Q_RX.SOURCE name="UART_RX_3V3"
+    circuit J_VIO.2 R_RX_VIO Q_RX.DRAIN
+    circuit Q_RX.DRAIN J_UART1.3 J_UART2.3 name="UART_RX"
+
+    // ── Ground ───────────────────────────────────────────────────────────────────────────
+    circuit U_3V3.GND J_USB.GND F_CAN_GND.2 J_UART1.1 J_UART2.1 J_PWR.2 D_12V.b \
+        J_5V1.2 J_5V2.2 J_LMOT.4 J_RIBBON.3 J_LIMIT.2 J_LIMIT.5 name="GND"
+
+    // ── Loose parts (BOM only) ───────────────────────────────────────────────────────────
+    place jumper-shunt SH_VIO hand=#true note="For J_VIO: 1-2 = 3.3 V UART (default), 2-3 = 5 V UART"
+    place jumper-shunt SH_TERM hand=#true note="For J_TERM: fit only on boards at the ends of the CAN bus"
+}
