@@ -3,9 +3,13 @@
 Lifter and rotary boards for an R2-D2 periscope, based on the Uppity Spinner, with CAN bus, a two-way
 UART and a Hall sensor for rotary home.
 
+<p align="center">
+  <img src="PCB/rotary/assets/rotary-v1.0-angle.png" alt="Render of the rotary board v1.0 at an angle: a blue ring-shaped board with the latching ribbon connector on the right, and the motor and light kit header and the white 3-pin Hall sensor connector on the left" width="70%">
+</p>
+
 | Board | Status |
 |---|---|
-| [Rotary](PCB/rotary/README.md) | Circuit done and simulated. Parts placed, not routed |
+| [Rotary](PCB/rotary/README.md) | v1.0 routed and reviewed. Not ordered or bench-tested yet |
 | [Lifter](PCB/lifter/README.md) | Circuit done, parts placed, not routed |
 
 Each board's circuit is written in [Stackup](https://github.com/stackup-eda/stackup) KDL. There are no
@@ -17,4 +21,5 @@ Stackup plugin.
 The Uppity Spinner is by Skelmir ([rimim](https://github.com/rimim),
 [reeltwo](https://github.com/reeltwo/R2UppitySpinner)). The rotary board's outline and connector
 positions match Greg Hulette's version in
-[PeriscopeLifter](https://github.com/greghulette/PeriscopeLifter), so it fits the same mount.
+[PeriscopeLifter](https://github.com/greghulette/PeriscopeLifter), so it fits the same mount. Some of its
+inner-layer routing is adapted from his board too.

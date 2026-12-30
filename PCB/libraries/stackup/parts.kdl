@@ -386,7 +386,7 @@ part srv05-4 {
     description "Four-line ESD protection diode array, 5 V, TSOP-6 / SOT-23-6"
     datasheet "https://www.onsemi.com/pub/Collateral/SRV05-4-D.PDF"
     manufacturer onsemi
-    order mpn="SRV05-4MR6T1G"
+    order mpn="SRV05-4MR6T1G" lcsc=C604719
 
     pin IO1 passive
     pin VN passive

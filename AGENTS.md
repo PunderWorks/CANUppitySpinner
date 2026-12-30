@@ -3,7 +3,7 @@
 Two PCBs for an R2-D2 periscope lifter. Read the board's README before changing it, and add decisions
 there instead of re-deciding them:
 
-- `PCB/rotary/`: ribbon to motor, encoder, light kit and Hall home sensor. Circuit done, layout started.
+- `PCB/rotary/`: ribbon to motor, encoder, light kit and Hall home sensor. v1.0 routed and reviewed, not ordered yet.
 - `PCB/lifter/`: our own ESP32-S3 controller with CAN and UART. Circuit done, parts placed, not routed.
 - `PCB/libraries/stackup/parts.kdl`: parts shared by both boards.
 - `PCB/datasheets/`: manufacturer datasheets, with sources in `manifest.json`.
@@ -31,6 +31,7 @@ Hardware work follows the `pcb-design` skill. The KDL is the source of truth.
 
 ## Before publishing
 
-Nothing here is on GitHub yet, and no license is chosen. The rotary outline and connector positions
-come from Greg's unlicensed repo: ask him first. The original Uppity Spinner repo, which includes
+Nothing here is on GitHub yet, and no license is chosen. The rotary outline, connector positions
+and some inner-layer routing come from Greg's repo. Jessica's decision (2026-12-29): his work is open source, so we use them and credit him.
+His README calls the project open source, but the repo has no license file. The original Uppity Spinner repo, which includes
 Mimir's Eagle board files, is LGPL-2.1.
