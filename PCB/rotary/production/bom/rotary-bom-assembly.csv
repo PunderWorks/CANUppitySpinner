@@ -1,0 +1,7 @@
+"Designator","Quantity","Value","Footprint","Manufacturer","MPN","LCSC","Mouser","DigiKey"
+"C1","1","100nF","Capacitor_SMD:C_0603_1608Metric","YAGEO","CC0603KRX7R9BB104","C14663","",""
+"C2","1","10nF","Capacitor_SMD:C_0603_1608Metric","YAGEO","CC0603KRX7R9BB103","C100042","",""
+"R4,R5,R6","3","2.2kΩ","Resistor_SMD:R_0603_1608Metric","UNI-ROYAL","0603WAF2201T5E","C4190","",""
+"R2,R3","2","2.2kΩ","Resistor_SMD:R_1206_3216Metric","UNI-ROYAL","1206W4F2201T5E","C17948","",""
+"R1","1","330Ω","Resistor_SMD:R_0603_1608Metric","UNI-ROYAL","0603WAF3300T5E","C23138","",""
+"D1","1","SRV05-4","Package_TO_SOT_SMD:SOT-23-6","onsemi","SRV05-4MR6T1G","C604719","",""

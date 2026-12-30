@@ -127,6 +127,35 @@ The inner 2 paths for the encoder and most of the light kit lines are adapted fr
 | Motor pours at 5 A (stalled) | About 24 °C rise at the 1.65 mm neck, by the IPC-2221 formula. J1's 1 A contacts are the weak point, not the board |
 | Fiducials and test points | None. The finest pitch is 0.95 mm, and every net can be probed at a connector or a resistor |
 
+## Production files
+
+Upload one set, for whichever fab makes the board:
+
+| Fab | File | Use |
+|---|---|---|
+| PCBWay | [`rotary.kicad_pcb.zip`](rotary.kicad_pcb.zip) | The whole order in one file: Gerbers, drills, netlist, BOM and positions |
+| JLCPCB | `production/jlcpcb/rotary_1_0.zip` | Gerbers and drills |
+| JLCPCB | `production/jlcpcb/rotary_1_0_bom.csv`, `rotary_1_0_positions.csv` | Assembly BOM and placement file, with parts turned to match JLCPCB's library |
+| Any other | `production/gerbers/rotary-gerbers.zip` | Gerbers, drills, the job file and an IPC-D-356 netlist |
+| Any other | `production/bom/rotary-bom-assembly.csv`, `production/placement/rotary-pos.csv` | BOM and placement for the 9 parts the assembler fits |
+
+`production/bom/rotary-bom.csv` is the full purchasing BOM. `production/misc/` (STEP model and DRC report) stays local.
+
+**Order settings:** 87.35 x 67.4 mm, 4 layers, 1.6 mm, 1 oz outer and 0.5 oz inner copper, ENIG, blue solder mask, white
+silkscreen, tented vias, assembly on the top only. The outline is curved and has no fiducials, so ask the assembler to
+add rails with fiducials.
+
+**Fitted by hand:** J1, J2 and J3. **Check in the placement preview:** pin 1 on D1. At JLCPCB, see the note on D1's
+stock [above](#parts-stock-checked-2026-12-29).
+
+Regenerate everything after any board or KDL change, with KiCad 10 and both fabs' plugins installed:
+
+```sh
+python3 scripts/pcb/export_production.py rotary
+```
+
+It never changes the board. It stops if DRC finds an error, or if the BOMs and placement files don't list the same parts.
+
 ## Open items
 
 - [x] **Ribbon cable:** the original lifter, the cable and the installed rotary board (Greg's version 1.0) all match this
