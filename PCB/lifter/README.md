@@ -173,10 +173,24 @@ Nothing here has been compiled for the S3 yet.
 - **Pads in the 12V_IN, 5V OUT and motor pours connect solidly** on the outer layers, so those plugs need a hot iron.
 - **GND vias** under U_5V's pad and beside the power capacitors carry heat and return current to In1.
 
+## Track widths
+
+| Net class | Nets | Track | Via (pad / hole) |
+|---|---|---|---|
+| Default | all other signals | 0.2 mm | 0.6 / 0.3 mm |
+| CAN | CANH, CANL and the termination jumper | 0.3 mm | 0.6 / 0.3 mm |
+| USB | USB_DP, USB_DM | 0.2 mm | 0.6 / 0.3 mm |
+| Supply | 5V, +3V3, VSYS, VBUS, BST_5V, GND, CAN_GND | 0.5 mm | 0.6 / 0.3 mm |
+| Power | 12V, 12V_IN, SW_5V | 1.0 mm | 0.8 / 0.4 mm |
+| Motor | LMOT1, LMOT2, RMOT1, RMOT2 | 2.0 mm, as on the rotary board | 0.8 / 0.4 mm |
+
+The pours carry the high currents, so Power and Motor tracks are only for additions. A track that starts at a driver's
+12 V or motor pin must be 0.5 mm or less there.
+
 ## Still to do
 
-- **Route it:** Jessica is routing the signals. Net classes for power, USB and CAN are set. See [Copper pours](#copper-pours)
-  for what is already connected. Refill the zones (B) and rerun DRC afterwards.
+- **Route it:** Jessica is routing the signals. See [Track widths](#track-widths) for the net classes and
+  [Copper pours](#copper-pours) for what is already connected. Refill the zones (B) and rerun DRC afterwards.
 - **Silkscreen:** 12V IN and 5V OUT are labeled. Still needed: the other plug labels, motor wire colors, "same edge wire at ENB on both boards", polarity, board name and revision. The default
   labels overlap and cause the silkscreen DRC warnings.
 - **Thermal spokes:** DRC reports 10 small GND pads with one spoke instead of two. Fix what is left after routing.
