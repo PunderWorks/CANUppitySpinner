@@ -27,13 +27,16 @@ Hardware work follows the `pcb-design` skill. The KDL is the source of truth.
 ## Related repos (siblings in `~/repos`)
 
 - `R2UppitySpinner_ALT`: the firmware the lifter board must run, with the pin map in the lifter README.
-- `PeriscopeLifter`: Greg Hulette's mechanical parts and KiCad boards. It has no license.
+- `PeriscopeLifter`: Greg Hulette's mechanical parts and KiCad boards. It has no license file.
 - `CANtina` (the lifter's CAN, UART and USB circuits), `WirelessCAN`, `DroidCANBridge`: our CAN circuits and connectors to reuse.
 - `PunderCAN`: the DroneCAN library, including the motion safety stop.
 
-## Before publishing
+## Publishing and license
 
-Nothing here is on GitHub yet, and no license is chosen. The rotary outline, connector positions
-and some inner-layer routing come from Greg's repo. Jessica's decision (2026-12-29): his work is open source, so we use them and credit him.
-His README calls the project open source, but the repo has no license file. The original Uppity Spinner repo, which includes
-Mimir's Eagle board files, is LGPL-2.1.
+The repo is public at [PunderWorks/CANUppitySpinner](https://github.com/PunderWorks/CANUppitySpinner). All changes go through pull requests.
+
+- **No license yet.** Jessica will decide once PunderCAN is part of this project (2026-12-29). PunderCAN is MIT.
+- **Greg's work:** the rotary outline, connector positions and some inner-layer routing come from his `PeriscopeLifter`
+  repo. Jessica's decision (2026-12-29): his work is open source, so we use them and credit him. His README calls the
+  project open source, but the repo has no license file.
+- **The original Uppity Spinner repo**, which includes Mimir's Eagle board files, is LGPL-2.1.
