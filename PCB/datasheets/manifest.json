@@ -54,12 +54,6 @@
   "sha256": "66126c969ea0048e0db2490173ec1ac5bddeeb0125606232ad8dff3fc9ca74ee",
   "url": "https://www.inolux-corp.com/datasheet/SMDLED/Addressable%20LED/IN-PI22TAT5R5G5B.pdf"
  },
- "JST-VH": {
-  "fetched": "2026-12-27",
-  "file": "JST-VH.pdf",
-  "sha256": "81749febb7219778f775bff9dd1f486f6ea31aaa0088500936e872308de94e25",
-  "url": "https://www.farnell.com/datasheets/2578200.pdf"
- },
  "JST-XH": {
   "fetched": "2026-11-05",
   "file": "JST-XH.pdf",
@@ -160,5 +154,12 @@
   "file": "USBLC6-2.pdf",
   "sha256": "bc30154f310cd631043214ed52571daefe04270587ec55072d49a23bd18b9068",
   "url": "https://www.st.com/resource/en/datasheet/usblc6-2.pdf"
+ },
+ "WAGO-2601": {
+  "fetched": "2026-11-05",
+  "file": "WAGO-2601.pdf",
+  "note": "downloaded by hand in a browser (site blocks automated fetches); copied from CANtina",
+  "sha256": "e5e8cf18e207ca7cbe5be39d9a525ed1ad7f98477633b2a76ef1691621d0ae80",
+  "url": "https://www.wago.com/global/pcb-terminal-blocks-and-pluggable-connectors/pcb-terminal-block/p/2601-1102"
  }
 }

@@ -226,7 +226,8 @@ part ts-1187a {
     port a pin=1
     port b pin=2
 
-    package smd footprint="Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A" {
+    // KiCad's land, with the model attached there because it can't be in git (../CANUppity.3dshapes/README.md).
+    package smd footprint="CANUppity:XKB_TS-1187A-B-A-B" {
         pad 1 1
         pad 2 2
     }
@@ -406,25 +407,6 @@ part srv05-4 {
 }
 
 // JST XH 2.50 mm, 3 A per contact with AWG 22 (../../datasheets/JST-XH.pdf). Pin 1 is marked on the housing.
-part jst-xh-2 {
-    symbol "Connector_Generic:Conn_01x02"
-    reference J
-    value "JST XH 2-pin"
-    description "JST XH 2.50 mm 2-position polarized, top-entry through-hole header"
-    datasheet "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf"
-    manufacturer JST
-    order mpn="B2B-XH-A(LF)(SN)" lcsc=C158012
-
-    pin 1 passive
-    pin 2 passive
-
-    package tht footprint="Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical" {
-        pad 1 1
-        pad 2 2
-    }
-}
-
-// JST XH 2.50 mm, 3 A per contact with AWG 22 (../../datasheets/JST-XH.pdf). Pin 1 is marked on the housing.
 part jst-xh-4 {
     symbol "Connector_Generic:Conn_01x04"
     reference J
@@ -496,25 +478,6 @@ part header-1x6-side {
         pad 4 4
         pad 5 5
         pad 6 6
-    }
-}
-
-// JST VH 3.96 mm, 10 A with AWG 16 (../../datasheets/JST-VH.pdf p. 1). Mates with VHR-2N.
-part jst-vh-2-side {
-    symbol "Connector_Generic:Conn_01x02"
-    reference J
-    value "JST VH 2-pin RIGHT-ANGLE"
-    description "JST VH 3.96 mm 2-position polarized, side-entry through-hole header, 10 A"
-    datasheet "https://www.jst-mfg.com/product/pdf/eng/eVH.pdf"
-    manufacturer JST
-    order mpn="S2P-VH(LF)(SN)" lcsc=C160355
-
-    pin 1 passive
-    pin 2 passive
-
-    package tht footprint="Connector_JST:JST_VH_S2P-VH_1x02_P3.96mm_Horizontal" {
-        pad 1 1
-        pad 2 2
     }
 }
 
@@ -609,6 +572,7 @@ part ap64500 {
     pin EP passive
 
     package so8ep footprint="Package_SO:Diodes_SO-8EP" {
+        model kicad="Package_SO.3dshapes/SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.81mm.step"
         pad BST 1
         pad VIN 2
         pad EN 3
@@ -637,6 +601,7 @@ part ind-3u3-srp7050ta {
     port b pin=2
 
     package smd footprint="CANUppity:L_Bourns_SRP7050TA" {
+        model "../CANUppity.3dshapes/L_Bourns_SRP7050TA.step"
         pad 1 1
         pad 2 2
     }
@@ -726,6 +691,7 @@ part led-in-pi22tat {
     pin VDD power_in
 
     package smd-2427 footprint="LED_SMD:LED_SK6805_PLCC4_2.4x2.7mm_P1.3mm" {
+        model "../CANUppity.3dshapes/LED_Inolux_IN-PI22TAT.step"
         pad DOUT 1
         pad VSS 2
         pad DIN 3

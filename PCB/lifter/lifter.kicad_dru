@@ -1,9 +1,9 @@
 (version 1)
 
-# GCT USB4105 USB-C receptacle (J4, J_USB in board.kdl): GCT's land pattern puts the shell GND pads 0.19 mm from
-# the connector's own locating-peg holes. The same exception as CANtina's. Matched by reference, so update 'J4' if
+# GCT USB4105 USB-C receptacle (J3, J_USB in board.kdl): GCT's land pattern puts the shell GND pads 0.19 mm from
+# the connector's own locating-peg holes. The same exception as CANtina's. Matched by reference, so update 'J3' if
 # a sync ever renumbers the connector.
 (rule "USB-C locating pegs (GCT land pattern)"
    (constraint hole_clearance (min 0.19mm))
-   (condition "A.memberOfFootprint('J4') && B.memberOfFootprint('J4')")
+   (condition "A.memberOfFootprint('J3') && B.memberOfFootprint('J3')")
 )
