@@ -4,7 +4,8 @@ Lifter and rotary boards for an R2-D2 periscope, based on the Uppity Spinner, wi
 UART and a Hall sensor for rotary home.
 
 <p align="center">
-  <img src="PCB/rotary/assets/rotary-v1.0-angle.png" alt="Render of the rotary board v1.0 at an angle: a blue ring-shaped board with the latching ribbon connector on the right, and the motor and light kit header and the white 3-pin Hall sensor connector on the left" width="70%">
+  <img src="PCB/rotary/assets/rotary-v1.0-angle.png" alt="Render of the rotary board v1.0 at an angle: a blue ring-shaped board with the latching ribbon connector on the right, and the motor and light kit header and the white 3-pin Hall sensor connector on the left" width="49%">
+  <img src="PCB/lifter/assets/lifter-v1.0-angle.png" alt="Render of the lifter board v1.0 at an angle: a blue rectangular board with the ESP32-S3 module and latching ribbon connector along the top, orange-levered power terminals on the left, and the motor header and USB-C on the right" width="49%">
 </p>
 
 | Board | Status |
