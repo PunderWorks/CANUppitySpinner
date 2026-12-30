@@ -38,8 +38,8 @@ jobs:
   # schematics. This checks both with the Cargo-locked Stackup CLI (ci/stackup, pinned with the
   # parts library in manifest.kdl), then fails if syncing a committed PCB from its design would
   # change it, so the KDL and the .kicad_pcb can't drift apart. The sync check applies the Stackup
-  # KiCad plugin to the board in memory with KiCad 10's Python and never saves. DRC covers the
-  # routed boards. The circuit simulations (scripts/spice) run last, since they use the ngspice
+  # KiCad plugin to the board in memory with KiCad 10's Python and never saves. DRC covers both
+  # boards. The circuit simulations (scripts/spice) run last, since they use the ngspice
   # library that KiCad installs.
   stackup:
     name: Stackup Design, PCB Sync, DRC + Simulations
@@ -135,11 +135,10 @@ jobs:
           done
           exit $status
 
-      # The lifter isn't routed yet. Add it here once it is.
-      - name: DRC (routed boards)
+      - name: DRC (both boards)
         run: |
           status=0
-          for board in rotary; do
+          for board in lifter rotary; do
             kicad-cli pcb drc --refill-zones --severity-error --exit-code-violations --format report \
               -o "$RUNNER_TEMP/$board-drc.rpt" "PCB/$board/$board.kicad_pcb" || status=1
             cat "$RUNNER_TEMP/$board-drc.rpt"

@@ -4,8 +4,8 @@ Our own ESP32-S3 controller for the periscope, not a copy of the original (decid
 the R2UppitySpinner_ALT firmware with a new pin map, keeps the original's off-board connections and
 behavior, and adds CAN and a two-way UART.
 
-**Status:** the circuit is complete in [stackup/](stackup/board.kdl). The KiCad board has its outline and a first
-placement with every part on the front. The copper pours are in, but the signals aren't routed: see [Still to do](#still-to-do).
+**Status:** the circuit is complete in [stackup/](stackup/board.kdl). The KiCad board is routed, with every
+part on the front, and DRC is clean. It still needs its pre-order review: see [Still to do](#still-to-do).
 
 ## Decisions
 
@@ -15,18 +15,23 @@ placement with every part on the front. The copper pours are in, but the signals
   just enough pins without it, and the motor enable no longer depends on I2C working.
 - **Motor enable is off by default.** 10 kΩ holds MOTOR_EN low until firmware runs. One pin enables both
   drivers; their active-low ENB pins are tied to GND.
-- **It bolts in where the original does,** so the outline, holes and connector positions follow the original.
+- **The board is 5 mm taller than the original** (decided 2026-12-30): 82.7 x 59.5 mm. The extra height is at the top, to
+  make room for tracks below the module. The screw holes and the power, lifter motor, CAN and USB plugs didn't move. The
+  ribbon plug, antenna, limit plugs and UART plugs sit 5 mm higher, so check the clearance above the board.
+- **It bolts in where the original does,** so the width, holes and most connector positions follow the original.
 - **Motor drivers and 5 V regulator are on the board** (changed 2026-12-27 from plug-in Pololu modules), so it can
-  stay the original's size. The cost is that a dead driver needs hot-air rework.
+  stay close to the original's size. The cost is that a dead driver needs hot-air rework.
 - **All parts are on the front,** so assembly is single-sided and the clearance behind the board only has to fit
   solder tails, as on the original.
 - **The antenna overhangs the top edge** by 6 mm (the original's: about 5 mm), so there is no board under or beside it.
   The ribbon connector's housing is within Espressif's 15 mm clearance, as on the original. The project's copy of the
   module footprint keeps the copper keep-out but allows that connector.
 - **The layout follows the original** where it can: limits, 5 V output and 12 V input down the left edge, ribbon on top,
-  motor and USB on the right. J_LIMIT takes the space of the limit header and the unused trigger socket. The two CAN
+  motor and USB on the right. The limit plugs take the space of the limit header and the unused trigger socket. The two CAN
   plugs are on the bottom edge between the screws (decided 2026-12-29).
-- **If space runs short, J_LIMIT can go back to a 2x2 pin header,** as on the original (agreed 2026-12-29).
+- **Each limit switch has its own 2-pin plug** (decided 2026-12-30), instead of one 5-pin plug for both.
+- **The limits' pull-ups and filters sit below their plugs,** not beside the module, and use GPIO16 and 17 instead of 4
+  and 5 (2026-12-30). That leaves room for tracks down the module's left side.
 - **Light kit outputs: SN74LVC3G07,** open-drain and not inverted, with weak pull-ups like the original's expander, so
   the firmware's levels carry over (low = on). Pull-ups on its inputs keep the lights off until firmware runs.
 - **Status LED: Inolux IN-PI22TAT5R5G5B,** addressable, stocked at all four distributors. It runs from VSYS so it works
@@ -40,6 +45,11 @@ placement with every part on the front. The copper pours are in, but the signals
   electronics. The reverse-polarity protection doesn't cover that.
 - **Signal plugs are keyed JST XH.** Two exceptions: the ribbon keeps its own connector, and the lifter motor keeps a pin
   header (decided 2026-12-29) because Pololu's motor lead comes with a Dupont socket fitted.
+- **The placement follows the routing** (decided 2026-12-30), so the two motor drivers are laid out differently. The
+  ribbon's buffers and filters sit between the ribbon plug and the module. The rotary driver is to their right, and its
+  motor current runs back along the ribbon plug on B.Cu. The lifter driver has its inputs toward the module and its
+  outputs toward its plug.
+- **BOOT and RESET sit side by side** below the 3.3 V regulator (decided 2026-12-30).
 - **No I2C, RC input or trigger inputs** (decided 2026-12-29). They aren't used, and the space is needed. The
   original's 5-pin socket below LIMIT is the trigger input (In A, In B, In C): grounding combinations of them runs
   stored sequences. UART and Wi-Fi commands can still run sequences.
@@ -50,7 +60,8 @@ placement with every part on the front. The copper pours are in, but the signals
 - **Fuse the 12 V lead at its source** (10 A). There is no fuse on the board.
 - **USB-C on the S3's own USB,** so no CH340. USB powers the logic only, not the motors or 5 V outputs.
 - **CAN is CANtina's circuit:** TCAN334G, two JST-XH (1 CAN_GND, 2 CANL, 3 CANH), 120 Ω on a jumper.
-- **UART:** two sockets wired in parallel, for daisy-chaining.
+- **UART:** two sockets wired in parallel, for daisy-chaining, one above the other at the top right (decided 2026-12-30). They
+  are one port, so only one device at a time can send to this board.
 - **5V on every plug is an output.** Never feed 5 V in.
 
 ## Connectors
@@ -61,12 +72,12 @@ placement with every part on the front. The copper pours are in, but the signals
 | J_LMOT | 1x6 pin header, 2.54 mm, right-angle | 1 white ENA, 2 yellow ENB, 3 blue 5V, 4 green GND, 5 black motor 1, 6 red motor 2 |
 | J_RIBBON | 2x5 latched ribbon header, right-angle | 1 RMOT1, 2 RMOT2, 3 GND, 4 5V, 5 LKIT_A, 6 RTR_LIMIT, 7 LKIT_B, 8 RTR_ENA, 9 LKIT_C, 10 RTR_ENB |
 | J_5V | WAGO 2601-1102, side entry | 1 5V out, 2 GND. 4 A at most, shared with everything else on 5 V |
-| J_LIMIT | JST XH 5 | 1 top switch, 2 GND, 3 empty, 4 bottom switch, 5 GND |
+| J_TOP, J_BOT | JST XH 2 | 1 limit switch, 2 GND |
 | J_UART1, J_UART2 | JST XH 4 | 1 GND, 2 5V out, 3 RX, 4 TX |
 | J_CAN1, J_CAN2 | JST XH 3 | 1 CAN_GND, 2 CANL, 3 CANH |
 
 - **Placement:** J_LMOT goes where the original's is, facing the right edge, with pin 1 (white) at the top. J_PWR
-  goes on the left edge, below J_5V. J_LIMIT is in the top left corner. J_RIBBON is on the top edge and opens toward it,
+  goes on the left edge, below J_5V. J_TOP is in the top left corner with J_BOT below it. J_RIBBON is on the top edge and opens toward it,
   with its notch facing away from the board.
 - **Both pin orders come from the labels on the original board** (photos, 2026-12-29). Seen from the front, the
   ribbon's top row is OUT2, +5V, LMT, ENA, ENB and its bottom row OUT1, GND, A, B, C, the same as Greg's board.
@@ -76,8 +87,7 @@ placement with every part on the front. The copper pours are in, but the signals
   Print the wire colors beside the pins.
 - **The ribbon is not a pin 1 to pin 1 cable.** Lifter pin n goes to rotary pin 11-n, so a ready-made ribbon cable
   is a reversed one. Print this on both boards.
-- The limits use the only 5-pin plug on purpose. As a 4-pin plug it would fit a UART socket, where a switch
-  would short 5 V to GND.
+- **The two limit plugs are identical, so check the TOP and BOTTOM labels.** Swapped plugs report the wrong limit.
 - Existing cables need new ends: 12 V, 5 V, limits and UART.
 - The termination and UART level jumpers stay as plain pin headers.
 
@@ -87,19 +97,19 @@ placement with every part on the front. The copper pours are in, but the signals
 |---|---|---|
 | Lifter encoder A, B | 2, 1 | 34, 35 |
 | Lifter PWM1, PWM2, DIAG | 9, 10, 11 | 32, 33, 36 |
-| Lifter top, bottom limit | 4, 5 | 18, 19 |
+| Lifter top, bottom limit | 16, 17 | 18, 19 |
 | Rotary encoder A, B | 41, 42 | 27, 13 |
 | Rotary PWM1, PWM2, DIAG | 12, 13, 14 | 25, 26, 39 |
 | Rotary limit | 38 | 23 |
 | Motor enable | 21 | Expander 4 (and inverted on 5) |
-| Light kit A, B, C | 35, 36, 37 | Expander 1, 2, 3 |
+| Light kit A, B, C | 37, 36, 35 | Expander 1, 2, 3 |
 | Status LED | 8 | 5 |
 | UART TX, RX | 39, 40 | 0 (not wired), 16 |
 | CAN TX, RX | 48, 47 | none |
 | USB D-, D+ | 19, 20 | Fixed on the S3 |
 | Boot button | 0 | |
 | Left alone | 3, 45, 46 | Boot straps |
-| Spare | 6, 7, 15, 16, 17, 18, 43, 44 | 43 prints the boot log at every reset |
+| Spare | 4, 5, 6, 7, 15, 18, 43, 44 | 43 prints the boot log at every reset |
 
 - GPIO1-18 are driven low for about 60 µs at power-up, and GPIO18 also high (ESP32-S3 datasheet, Table
   2-2). GPIO21 isn't in that table, so the motors can't twitch.
@@ -164,14 +174,14 @@ Nothing here has been compiled for the S3 yet.
 |---|---|
 | F.Cu | GND, with local pours for 12V_IN, 12V, SW_5V, 5V, 3V3 and the motor outputs |
 | In1 (GND) | GND only. Keep tracks off it |
-| In2 (PWR) | 5V, with a 12V island in the middle and a 3V3 island in the upper middle. Keep tracks off it |
-| B.Cu | GND, with 12V_IN under Q_REV and one motor output for each driver |
+| In2 (PWR) | 5V, with a 3V3 island from U_3V3 to under the module, and a 12V island from Q_REV to both drivers. Keep tracks off it |
+| B.Cu | GND, with 12V_IN under Q_REV, both rotary motor outputs along the ribbon plug and one lifter motor output |
 
 - **Keep signals out of the power and motor pours.** The narrowest parts of the motor paths are 0.76 to 0.89 mm, at the
   driver pins.
 - **12V_IN stays clear of the left mounting screw's head.**
 - **Pads in the 12V_IN, 5V OUT and motor pours connect solidly** on the outer layers, so those plugs need a hot iron.
-- **GND vias** under U_5V's pad and beside the power capacitors carry heat and return current to In1.
+- **GND vias** under U_5V's pad and beside the power capacitors carry heat and return current to In1. Stitching vias join the outer GND pours to In1. New ones must not cut or narrow the In2 pours.
 
 ## Track widths
 
@@ -189,11 +199,9 @@ The pours carry the high currents, so Power and Motor tracks are only for additi
 
 ## Still to do
 
-- **Route it:** Jessica is routing the signals. See [Track widths](#track-widths) for the net classes and
-  [Copper pours](#copper-pours) for what is already connected. Refill the zones (B) and rerun DRC afterwards.
-- **Silkscreen:** 12V IN and 5V OUT are labeled. Still needed: the other plug labels, motor wire colors, "same edge wire at ENB on both boards", polarity, board name and revision. The default
-  labels overlap and cause the silkscreen DRC warnings.
-- **Thermal spokes:** DRC reports 10 small GND pads with one spoke instead of two. Fix what is left after routing.
+- **Board review:** a full pre-order review of the routed board, then renders and production files.
+- **Version and date:** they are on both sides of the board and in its title block. Update them for each order.
+- **QR code:** it opens this repo on GitHub, and scans from a render. Test it on the first real board.
 
 ## Reversed ribbon
 
