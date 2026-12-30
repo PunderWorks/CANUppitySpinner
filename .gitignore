@@ -75,3 +75,5 @@ scripts/spice/**/*.log
 # Datasheet text extracted by datasheet.py (regenerable from the PDFs)
 PCB/datasheets/*.txt
 
+# SnapEDA model: its terms don't allow redistribution (see PCB/libraries/CANUppity.3dshapes/README.md)
+PCB/libraries/CANUppity.3dshapes/TS-1187A-B-A-B.step

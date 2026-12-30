@@ -5,7 +5,7 @@ the R2UppitySpinner_ALT firmware with a new pin map, keeps the original's off-bo
 behavior, and adds CAN and a two-way UART.
 
 **Status:** the circuit is complete in [stackup/](stackup/board.kdl). The KiCad board has its outline and a first
-placement with every part on the front. Nothing is routed: see [Still to do](#still-to-do).
+placement with every part on the front. The copper pours are in, but the signals aren't routed: see [Still to do](#still-to-do).
 
 ## Decisions
 
@@ -23,7 +23,7 @@ placement with every part on the front. Nothing is routed: see [Still to do](#st
 - **The antenna overhangs the top edge** by 6 mm (the original's: about 5 mm), so there is no board under or beside it.
   The ribbon connector's housing is within Espressif's 15 mm clearance, as on the original. The project's copy of the
   module footprint keeps the copper keep-out but allows that connector.
-- **The layout follows the original** where it can: limits, both 5 V outputs and 12 V down the left edge, ribbon on top,
+- **The layout follows the original** where it can: limits, 5 V output and 12 V input down the left edge, ribbon on top,
   motor and USB on the right. J_LIMIT takes the space of the limit header and the unused trigger socket. The two CAN
   plugs are on the bottom edge between the screws (decided 2026-12-29).
 - **If space runs short, J_LIMIT can go back to a 2x2 pin header,** as on the original (agreed 2026-12-29).
@@ -34,9 +34,12 @@ placement with every part on the front. Nothing is routed: see [Still to do](#st
 - **Drivers: two TB9051FTG,** the chip on the original's Pololu 2997 modules, so the firmware's motor tuning
   should carry over.
 - **5 V regulator: AP64500,** using its datasheet's 12 V to 5 V circuit. Rate it at 4 A continuous, 5 A peak.
-- **Off-board plugs are keyed JST.** XH for signals and 5 V, VH for the 12 V input because XH is only rated 3 A
-  per contact. Two exceptions: the ribbon keeps its own connector, and the lifter motor keeps a pin header (decided
-  2026-12-29) because Pololu's motor lead comes with a Dupont socket fitted.
+- **Power in and out are WAGO 2601-1102 lever terminals,** as on our other boards (decided 2026-12-30). They take 26 to
+  14 AWG wire and are rated 10 A (UL). One 5 V terminal replaces the original's two 5 V outputs.
+- **The two WAGOs are identical, so check the label before wiring.** 12 V wired into 5V OUT would probably destroy the
+  electronics. The reverse-polarity protection doesn't cover that.
+- **Signal plugs are keyed JST XH.** Two exceptions: the ribbon keeps its own connector, and the lifter motor keeps a pin
+  header (decided 2026-12-29) because Pololu's motor lead comes with a Dupont socket fitted.
 - **No I2C, RC input or trigger inputs** (decided 2026-12-29). They aren't used, and the space is needed. The
   original's 5-pin socket below LIMIT is the trigger input (In A, In B, In C): grounding combinations of them runs
   stored sequences. UART and Wi-Fi commands can still run sequences.
@@ -54,16 +57,16 @@ placement with every part on the front. Nothing is routed: see [Still to do](#st
 
 | Ref | Plug | Pins |
 |---|---|---|
-| J_PWR | JST VH 2, right-angle | 1 12V, 2 GND |
+| J_PWR | WAGO 2601-1102, side entry | 1 12V, 2 GND |
 | J_LMOT | 1x6 pin header, 2.54 mm, right-angle | 1 white ENA, 2 yellow ENB, 3 blue 5V, 4 green GND, 5 black motor 1, 6 red motor 2 |
 | J_RIBBON | 2x5 latched ribbon header, right-angle | 1 RMOT1, 2 RMOT2, 3 GND, 4 5V, 5 LKIT_A, 6 RTR_LIMIT, 7 LKIT_B, 8 RTR_ENA, 9 LKIT_C, 10 RTR_ENB |
-| J_5V1, J_5V2 | JST XH 2 | 1 5V out, 2 GND. 3 A each at most, 4 A in total with everything else on 5 V |
+| J_5V | WAGO 2601-1102, side entry | 1 5V out, 2 GND. 4 A at most, shared with everything else on 5 V |
 | J_LIMIT | JST XH 5 | 1 top switch, 2 GND, 3 empty, 4 bottom switch, 5 GND |
 | J_UART1, J_UART2 | JST XH 4 | 1 GND, 2 5V out, 3 RX, 4 TX |
 | J_CAN1, J_CAN2 | JST XH 3 | 1 CAN_GND, 2 CANL, 3 CANH |
 
 - **Placement:** J_LMOT goes where the original's is, facing the right edge, with pin 1 (white) at the top. J_PWR
-  goes on the left edge, below J_5V1 and J_5V2. J_LIMIT is in the top left corner. J_RIBBON is on the top edge and opens toward it,
+  goes on the left edge, below J_5V. J_LIMIT is in the top left corner. J_RIBBON is on the top edge and opens toward it,
   with its notch facing away from the board.
 - **Both pin orders come from the labels on the original board** (photos, 2026-12-29). Seen from the front, the
   ribbon's top row is OUT2, +5V, LMT, ENA, ENB and its bottom row OUT1, GND, A, B, C, the same as Greg's board.
@@ -155,14 +158,28 @@ Nothing here has been compiled for the S3 yet.
   report it. This is the only protection for an original rotary board. It needs the motor plugged in.
 - PunderCAN: node ID, commands and status, and its safety stop.
 
+## Copper pours
+
+| Layer | Copper |
+|---|---|
+| F.Cu | GND, with local pours for 12V_IN, 12V, SW_5V, 5V, 3V3 and the motor outputs |
+| In1 (GND) | GND only. Keep tracks off it |
+| In2 (PWR) | 5V, with a 12V island in the middle and a 3V3 island in the upper middle. Keep tracks off it |
+| B.Cu | GND, with 12V_IN under Q_REV and one motor output for each driver |
+
+- **Keep signals out of the power and motor pours.** The narrowest parts of the motor paths are 0.76 to 0.89 mm, at the
+  driver pins.
+- **12V_IN stays clear of the left mounting screw's head.**
+- **Pads in the 12V_IN, 5V OUT and motor pours connect solidly** on the outer layers, so those plugs need a hot iron.
+- **GND vias** under U_5V's pad and beside the power capacitors carry heat and return current to In1.
+
 ## Still to do
 
-- **Route it:** 4 layers, signal / GND / PWR / signal. Jessica is routing it. Net classes for power, USB and CAN are set. The regulator's
-  VIN, SW and GND loop comes first (AP64500 datasheet, Figure 32), then thermal vias and copper for U_5V, Q_REV,
-  U_3V3 and both motor drivers.
-- **Silkscreen:** plug labels, motor wire colors, "same edge wire at ENB on both boards", polarity, board name and revision. The default
-  labels overlap and cause all the current DRC warnings.
-- **3D models** are missing for the 12 V and button parts, the regulator and the status LED.
+- **Route it:** Jessica is routing the signals. Net classes for power, USB and CAN are set. See [Copper pours](#copper-pours)
+  for what is already connected. Refill the zones (B) and rerun DRC afterwards.
+- **Silkscreen:** 12V IN and 5V OUT are labeled. Still needed: the other plug labels, motor wire colors, "same edge wire at ENB on both boards", polarity, board name and revision. The default
+  labels overlap and cause the silkscreen DRC warnings.
+- **Thermal spokes:** DRC reports 10 small GND pads with one spoke instead of two. Fix what is left after routing.
 
 ## Reversed ribbon
 
@@ -233,4 +250,5 @@ Stock checked 2026-12-27 unless noted.
 | IN-PI22TAT5R5G5B status LED | Mouser 10,394, DigiKey 57,919, LCSC 6,022, JLCPCB 6,100 (checked 2026-12-29) |
 | 1761607-3 ribbon header. 2-1761607-3 is the same part in blue | Mouser 352 (1,170 due 2027-01-25), DigiKey 92, LCSC and JLCPCB 0. About $7 (checked 2026-12-29) |
 | 61300611021 motor header | Mouser 9,647, DigiKey 3,717, JLCPCB 22. Any 1x6 right-angle header fits (checked 2026-12-29) |
+| WAGO 2601-1102, two per board | DigiKey 5,392, JLCPCB 6,658, Mouser 0 (3,000 due 2027-03-05) (checked 2026-12-30) |
 | SRP7050TA-3R3M | DigiKey 1,483, LCSC 20, Mouser 0 (3,199 due 2026-12-29) |

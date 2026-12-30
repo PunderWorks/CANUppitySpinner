@@ -5,6 +5,7 @@
 // Decisions and numbers are in ../README.md.
 //
 // Don't rename the design: footprint UUIDs derive from its name.
+use "@stackup/connector/terminal-block"
 use "@stackup/passives"
 use "@stackup/types"
 use "@stackup/micro/esp32s3"
@@ -196,7 +197,9 @@ design lifter {
     // Reversed, the body diode blocks and VGS is 0, so nothing past Q_REV sees it. The zener limits VGS in a
     // surge. The TVS is on the input side, so it also protects Q_REV; it must be bidirectional there.
     // scripts/spice/lifter_power.py checks it.
-    place jst-vh-2-side J_PWR hand=#true note="12 V in: 1 = 12 V, 2 = GND. VH because XH is only 3 A"
+    // WAGO levers for power in and out, as on our other boards. J_PWR and J_5V are identical, so label both clearly.
+    place wago-2601-1102 J_PWR hand=#true value="WAGO 2601-1102" digikey="2946-2601-1102-ND" lcsc=C7509568 \
+        note="12 V in: 1 = 12 V, 2 = GND. Rated 10 A, like the fuse"
     place tvs-smbj18ca D_12V note="12 V surge clamp"
     circuit J_PWR.1 D_12V.a Q_REV.drain name="12V_IN"
     place dmp4015sk3 Q_REV note="reverse polarity; give the drain tab copper"
@@ -238,9 +241,10 @@ design lifter {
     circuit U_5V.COMP C_5V_COMP2 U_3V3.GND
     circuit U_5V.GND U_5V.EP U_3V3.GND
 
-    place jst-xh-2 J_5V1 hand=#true note="5 V out, 3 A at most: 1 = 5 V, 2 = GND. Output only"
-    place jst-xh-2 J_5V2 hand=#true note="5 V out, 3 A at most: 1 = 5 V, 2 = GND. Output only"
-    circuit J_5V1.1 J_5V2.1 D_5V.a
+    // WAGO, not XH, for one 5 V output that can carry the regulator's full 4 A (the terminal is rated 10 A).
+    place wago-2601-1102 J_5V hand=#true value="WAGO 2601-1102" digikey="2946-2601-1102-ND" lcsc=C7509568 \
+        note="5 V out, 4 A at most: 1 = 5 V, 2 = GND. Output only"
+    circuit J_5V.1 D_5V.a
 
     // ── Logic supply ─────────────────────────────────────────────────────────────────────
     // The 5 V regulator and USB each feed VSYS through an SS14 (VF <= 0.55 V at 1 A), so
@@ -579,7 +583,7 @@ design lifter {
 
     // ── Ground ───────────────────────────────────────────────────────────────────────────
     circuit U_3V3.GND J_USB.GND F_CAN_GND.2 J_UART1.1 J_UART2.1 J_PWR.2 D_12V.b \
-        J_5V1.2 J_5V2.2 J_LMOT.4 J_RIBBON.3 J_LIMIT.2 J_LIMIT.5 name="GND"
+        J_5V.2 J_LMOT.4 J_RIBBON.3 J_LIMIT.2 J_LIMIT.5 name="GND"
 
     // ── Loose parts (BOM only) ───────────────────────────────────────────────────────────
     place jumper-shunt SH_VIO hand=#true note="For J_VIO: 1-2 = 3.3 V UART (default), 2-3 = 5 V UART"

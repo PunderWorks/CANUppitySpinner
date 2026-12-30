@@ -7,7 +7,7 @@ there instead of re-deciding them:
 - `PCB/lifter/`: our own ESP32-S3 controller with CAN and UART. Circuit done, parts placed, not routed.
 - `PCB/libraries/stackup/parts.kdl`: parts shared by both boards.
 - `PCB/datasheets/`: manufacturer datasheets, with sources in `manifest.json`.
-- `scripts/spice/`: simulations. `scripts/pcb/`: the one-time placement scripts, the ribbon header's 3D model and the production file export.
+- `scripts/spice/`: simulations. `scripts/pcb/`: the one-time placement scripts, 3D models we drew ourselves and the production file export.
 
 ## Hardware design
 
