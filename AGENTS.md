@@ -4,7 +4,7 @@ Two PCBs for an R2-D2 periscope lifter. Read the board's README before changing 
 there instead of re-deciding them:
 
 - `PCB/rotary/`: ribbon to motor, encoder, light kit and Hall home sensor. v1.0 routed and reviewed, not ordered yet.
-- `PCB/lifter/`: our own ESP32-S3 controller with CAN and UART. Circuit done, parts placed, not routed.
+- `PCB/lifter/`: our own ESP32-S3 controller with CAN and UART. v1.0 routed, not reviewed or ordered yet.
 - `PCB/libraries/stackup/parts.kdl`: parts shared by both boards.
 - `PCB/datasheets/`: manufacturer datasheets, with sources in `manifest.json`.
 - `scripts/spice/`: simulations. `scripts/pcb/`: the one-time placement scripts, 3D models we drew ourselves and the production file export.
@@ -22,7 +22,7 @@ Hardware work follows the `pcb-design` skill. The KDL is the source of truth.
 - After any change to a finished board, rerun `python3 scripts/pcb/export_production.py <board>` and commit its files.
   Its tests: `python3 -m unittest discover -s scripts/pcb`.
 - CI (`.github/workflows/ci.yml`) runs the design checks, PCB sync, DRC, simulations and script tests with the Stackup CLI
-  pinned in `ci/stackup`. DRC covers only routed boards: add the lifter to that step once it is routed. Add new
+  pinned in `ci/stackup`. DRC covers both boards. Add new
   simulations and jobs there too, and list new jobs in `ci-result`'s `needs`.
 - Mounting holes are KiCad `board_only` footprints. The sync leaves them alone.
 - Don't rerun the `scripts/pcb/place_*_v1.py` scripts once routing starts.

@@ -299,7 +299,7 @@ design lifter {
 
     // Pin map. GPIO1-18 are driven low for about 60 µs at power-up (GPIO18
     // also high; ESP32-S3 datasheet, Table 2-2), so the motor enable is on GPIO21, which isn't listed.
-    nc U_MCU.IO6 U_MCU.IO7 U_MCU.IO15 U_MCU.IO16 U_MCU.IO17 U_MCU.IO18 note="spare: no triggers, RC or I2C on this board"
+    nc U_MCU.IO4 U_MCU.IO5 U_MCU.IO6 U_MCU.IO7 U_MCU.IO15 U_MCU.IO18 note="spare: no triggers, RC or I2C on this board"
 
     // Motors stay off through reset, boot and a crashed or unprogrammed MCU.
     place pull-down R_MOTOR_EN node=U_MCU.IO21 rail=U_3V3.out value="10kΩ" note="motors off until firmware runs"
@@ -519,23 +519,23 @@ design lifter {
     circuit J_RIBBON.10 R_RENC_B.a
 
     // ── Lifter limits ────────────────────────────────────────────────────────────────────
-    // Plain switches to GND, normally open or closed (a firmware setting). The only 5-pin plug on the board, so it
-    // can't go into a UART socket, where a switch would short 5 V to GND.
-    place jst-xh-5 J_LIMIT hand=#true note="limits: 1-2 top switch, 3 empty, 4-5 bottom switch; 2 and 5 are GND"
-    nc J_LIMIT.3 note="spare contact"
+    // Two plain switches to GND, normally open or closed (a firmware setting), each on its own 2-pin plug. The plugs
+    // are identical, so label them.
+    place jst-xh-2 J_TOP hand=#true note="top limit switch: 1 = signal, 2 = GND"
+    place jst-xh-2 J_BOT hand=#true note="bottom limit switch: 1 = signal, 2 = GND"
     place resistor R_TOP_PU value="10kΩ" intent=pull-up
     place resistor R_TOP value="1kΩ"
     place capacitor C_TOP value="100nF"
-    circuit U_3V3.out.rail R_TOP_PU J_LIMIT.1
-    circuit J_LIMIT.1 R_TOP.a name="LIFT_TOP_SW"
-    circuit R_TOP.b C_TOP.a U_MCU.IO4 name="LIFT_TOP"
+    circuit U_3V3.out.rail R_TOP_PU J_TOP.1
+    circuit J_TOP.1 R_TOP.a name="LIFT_TOP_SW"
+    circuit R_TOP.b C_TOP.a U_MCU.IO16 name="LIFT_TOP"
     circuit C_TOP.b U_3V3.GND
     place resistor R_BOT_PU value="10kΩ" intent=pull-up
     place resistor R_BOT value="1kΩ"
     place capacitor C_BOT value="100nF"
-    circuit U_3V3.out.rail R_BOT_PU J_LIMIT.4
-    circuit J_LIMIT.4 R_BOT.a name="LIFT_BOT_SW"
-    circuit R_BOT.b C_BOT.a U_MCU.IO5 name="LIFT_BOT"
+    circuit U_3V3.out.rail R_BOT_PU J_BOT.1
+    circuit J_BOT.1 R_BOT.a name="LIFT_BOT_SW"
+    circuit R_BOT.b C_BOT.a U_MCU.IO17 name="LIFT_BOT"
     circuit C_BOT.b U_3V3.GND
 
     // ── CAN ──────────────────────────────────────────────────────────────────────────────
@@ -583,7 +583,7 @@ design lifter {
 
     // ── Ground ───────────────────────────────────────────────────────────────────────────
     circuit U_3V3.GND J_USB.GND F_CAN_GND.2 J_UART1.1 J_UART2.1 J_PWR.2 D_12V.b \
-        J_5V.2 J_LMOT.4 J_RIBBON.3 J_LIMIT.2 J_LIMIT.5 name="GND"
+        J_5V.2 J_LMOT.4 J_RIBBON.3 J_TOP.2 J_BOT.2 name="GND"
 
     // ── Loose parts (BOM only) ───────────────────────────────────────────────────────────
     place jumper-shunt SH_VIO hand=#true note="For J_VIO: 1-2 = 3.3 V UART (default), 2-3 = 5 V UART"
