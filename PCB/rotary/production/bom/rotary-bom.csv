@@ -1,0 +1,10 @@
+Refs,Quantity,Value,Footprint,MF,MPN,LCSC,Mouser,DigiKey,Hand,DNP
+"C1","1","100nF","Capacitor_SMD:C_0603_1608Metric","YAGEO","CC0603KRX7R9BB104","C14663","","","",""
+"C2","1","10nF","Capacitor_SMD:C_0603_1608Metric","YAGEO","CC0603KRX7R9BB103","C100042","","","",""
+"R4,R5,R6","3","2.2kΩ","Resistor_SMD:R_0603_1608Metric","UNI-ROYAL","0603WAF2201T5E","C4190","","","",""
+"R2,R3","2","2.2kΩ","Resistor_SMD:R_1206_3216Metric","UNI-ROYAL","1206W4F2201T5E","C17948","","","",""
+"J1","1","2x5 IDC LATCHED RIGHT-ANGLE","CANUppity:TE_1761607-3_2x05_P2.54mm_Latch_Horizontal","TE Connectivity","1761607-3","C574812","","","Yes","Yes"
+"J2","1","2x6 2.54mm RIGHT-ANGLE","Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Horizontal","Würth Elektronik","61301221021","","","","Yes","Yes"
+"R1","1","330Ω","Resistor_SMD:R_0603_1608Metric","UNI-ROYAL","0603WAF3300T5E","C23138","","","",""
+"J3","1","JST XH 3-pin RIGHT-ANGLE","Connector_JST:JST_XH_S3B-XH-A_1x03_P2.50mm_Horizontal","JST","S3B-XH-A(LF)(SN)","C157928","","","Yes","Yes"
+"D1","1","SRV05-4","Package_TO_SOT_SMD:SOT-23-6","onsemi","SRV05-4MR6T1G","C604719","","","",""

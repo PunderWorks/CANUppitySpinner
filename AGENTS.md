@@ -7,7 +7,7 @@ there instead of re-deciding them:
 - `PCB/lifter/`: our own ESP32-S3 controller with CAN and UART. Circuit done, parts placed, not routed.
 - `PCB/libraries/stackup/parts.kdl`: parts shared by both boards.
 - `PCB/datasheets/`: manufacturer datasheets, with sources in `manifest.json`.
-- `scripts/spice/`: simulations. `scripts/pcb/`: the one-time placement scripts and the ribbon header's 3D model.
+- `scripts/spice/`: simulations. `scripts/pcb/`: the one-time placement scripts, the ribbon header's 3D model and the production file export.
 
 ## Hardware design
 
@@ -19,6 +19,8 @@ Hardware work follows the `pcb-design` skill. The KDL is the source of truth.
   with each `board.kdl`.
 - After any KDL change, sync the `.kicad_pcb` with the Stackup plugin and commit both together.
   Never edit footprint nets by hand. Footprints record their KDL line, so reordering needs a resync.
+- After any change to a finished board, rerun `python3 scripts/pcb/export_production.py <board>` and commit its files.
+  Its tests: `python3 -m unittest discover -s scripts/pcb`.
 - Mounting holes are KiCad `board_only` footprints. The sync leaves them alone.
 - Don't rerun the `scripts/pcb/place_*_v1.py` scripts once routing starts.
 
