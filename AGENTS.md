@@ -21,6 +21,9 @@ Hardware work follows the `pcb-design` skill. The KDL is the source of truth.
   Never edit footprint nets by hand. Footprints record their KDL line, so reordering needs a resync.
 - After any change to a finished board, rerun `python3 scripts/pcb/export_production.py <board>` and commit its files.
   Its tests: `python3 -m unittest discover -s scripts/pcb`.
+- CI (`.github/workflows/ci.yml`) runs the design checks, PCB sync, DRC, simulations and script tests with the Stackup CLI
+  pinned in `ci/stackup`. DRC covers only routed boards: add the lifter to that step once it is routed. Add new
+  simulations and jobs there too, and list new jobs in `ci-result`'s `needs`.
 - Mounting holes are KiCad `board_only` footprints. The sync leaves them alone.
 - Don't rerun the `scripts/pcb/place_*_v1.py` scripts once routing starts.
 
