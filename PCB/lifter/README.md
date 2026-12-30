@@ -4,6 +4,11 @@ Our own ESP32-S3 controller for the periscope, not a copy of the original (decid
 the R2UppitySpinner_ALT firmware with a new pin map, keeps the original's off-board connections and
 behavior, and adds CAN and a two-way UART.
 
+<p align="center">
+  <img src="assets/lifter-v1.0-front.png" alt="Render of the lifter board v1.0 from the front: limit switch plugs, 5 V output and 12 V input down the left edge, the ESP32-S3 module and ribbon connector along the top, two UART plugs, the motor header and USB-C on the right, and two CAN plugs at the bottom" width="49%">
+  <img src="assets/lifter-v1.0-back.png" alt="Render of the back of the lifter board v1.0, with every connector labeled, the lifter motor's wire colors, the ribbon note, the PunderWorks logo and a QR code for this repo" width="49%">
+</p>
+
 **Status:** the circuit is complete in [stackup/](stackup/board.kdl). The KiCad board is routed, with every
 part on the front, and DRC is clean. It has had its [pre-order review](#review-for-v10-2026-12-30), and
 a few items are [still to do](#still-to-do).
@@ -201,7 +206,6 @@ The pours carry the high currents, so Power and Motor tracks are only for additi
 ## Still to do
 
 - **Clearance above the board:** measure it. The ribbon plug and antenna sit 5 mm higher than on the original.
-- **Renders and production files,** then the order.
 - **Version and date:** they are on both sides of the board and in its title block. Update them for each order.
 - **QR code:** it opens this repo on GitHub, and scans from a render. Test it on the first real board.
 
@@ -230,6 +234,33 @@ Voltage drop in the copper, from a resistance model of the real pours, tracks an
 | 5 V regulator to 5V OUT | 4 A | 3 mV |
 
 **Check in the placement preview:** pin 1 on the ICs, the stripes on D2, D3, D4, C16 and C21, and D7. D7's cut corner marks pin 2, not pin 1.
+
+## Production files
+
+Upload one set, for whichever fab makes the board:
+
+| Fab | File | Use |
+|---|---|---|
+| PCBWay | [`lifter.kicad_pcb.zip`](lifter.kicad_pcb.zip) | The whole order in one file: Gerbers, drills, netlist, BOM and positions |
+| JLCPCB | `production/jlcpcb/lifter_1_0.zip` | Gerbers and drills |
+| JLCPCB | `production/jlcpcb/lifter_1_0_bom.csv`, `lifter_1_0_positions.csv` | Assembly BOM and placement file, with parts turned to match JLCPCB's library |
+| Any other | `production/gerbers/lifter-gerbers.zip` | Gerbers, drills, the job file and an IPC-D-356 netlist |
+| Any other | `production/bom/lifter-bom-assembly.csv`, `production/placement/lifter-pos.csv` | BOM and placement for the 111 parts the assembler fits |
+
+`production/bom/lifter-bom.csv` is the full purchasing BOM. `production/misc/` (STEP model and DRC report) stays local.
+
+**Order settings:** 82.7 x 59.5 mm, 4 layers, 1.6 mm, 1 oz outer and 0.5 oz inner copper, ENIG, blue solder mask, white
+silkscreen, tented vias, assembly on the top only. Ask the assembler to add rails with fiducials.
+
+**Fitted by hand:** every connector and pin header except USB-C (J1, J2 and J4 to J13), and the two jumper shunts.
+
+Regenerate everything after any board or KDL change, with KiCad 10 and both fabs' plugins installed:
+
+```sh
+python3 scripts/pcb/export_production.py lifter
+```
+
+It never changes the board. It stops if DRC finds an error, or if the BOMs and placement files don't list the same parts.
 
 ## Reversed ribbon
 

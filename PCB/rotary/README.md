@@ -160,8 +160,7 @@ It never changes the board. It stops if DRC finds an error, or if the BOMs and p
 
 - [x] **Ribbon cable:** the original lifter, the cable and the installed rotary board (Greg's version 1.0) all match this
       design (photos, 2026-12-29). The same edge wire is at the ENB end of both connectors, so lifter pin n reaches J1 pin 11-n.
-- [ ] **Ribbon label:** the back of the board says "Same edge wire at ENB on both boards". Print the same on the lifter
-      board. Don't name a color: ribbon cables vary.
+- [x] **Ribbon label:** the back of both boards says "Same edge wire at ENB on both boards". Don't name a color: ribbon cables vary.
 - [ ] **Stock lifter pull-up:** find out whether the current ESP32 lifter board has a pull-up on
       RTR_LIMIT, and to what voltage. The firmware turns on the internal one.
 - [x] **J1 fit:** the footprint is now drawn from TE's drawing (`PCB/datasheets/TE-1761607.pdf`). The holes are where
