@@ -4,6 +4,11 @@ Carries the ribbon from the lifter board to the rotary motor, encoder, light kit
 uses the same pinouts, outline and connector positions as Greg Hulette's Uppity Spinner rotary board.
 The change is J3: a 3-pin Hall sensor connector in place of the 2-pin limit switch header.
 
+<p align="center">
+  <img src="assets/rotary-v1.0-front.png" alt="Render of the rotary board v1.0 from the front: motor and light kit header J2 and Hall sensor connector J3 on the left, ribbon connector J1 with its protection resistors and D1 on the right" width="49%">
+  <img src="assets/rotary-v1.0-back.png" alt="Render of the back of the rotary board v1.0, with every connector pin labeled and the ribbon note under J1" width="49%">
+</p>
+
 ## Connectors
 
 | J1 ribbon | Net | J2 motor and lights |
@@ -75,24 +80,59 @@ Crosstalk is 12 V motor PWM edges through an assumed 50 pF of ribbon coupling. W
 idle checks fail. The 80 kΩ case is an assumed worst case for the ESP32's internal pull-up: its
 datasheet gives only 45 kΩ typical.
 
-## Parts (stock checked 2026-12-27)
+## Parts (stock checked 2026-12-29)
 
 | Ref | Part | Stock |
 |---|---|---|
 | J1 | TE 1761607-3 | Mouser 352, DigiKey 92, about $7. LCSC 0 |
-| J2 | Würth 61301221021 | Mouser 1,481, DigiKey 3,717. Alternative: XFCN PZ254R-12-12P (LCSC C492434) |
-| J3 | JST S3B-XH-A(LF)(SN) | LCSC 49,880. Mouser 0, more due 2027-01-26 |
+| J2 | Würth 61301221021 | Mouser 1,468, DigiKey 3,686. Alternative: XFCN PZ254R-12-12P (LCSC C492434) |
+| J3 | JST S3B-XH-A(LF)(SN) | LCSC 50,070, JLCPCB 57,710. Mouser 0, more due 2027-01-26 |
 | C1, C2, R1 | 0603 passives | In stock at JLCPCB. C2 is an Extended part, C1 and R1 are Basic |
-| D1 | onsemi SRV05-4MR6T1G | Mouser 131, DigiKey 52,500, LCSC 5,390, JLCPCB 5,605 |
-| R2, R3 | UNI-ROYAL 1206W4F2201T5E | Mouser 25,000, LCSC 109,600, JLCPCB 155,842 |
-| R4, R5, R6 | UNI-ROYAL 0603WAF2201T5E | LCSC 1,435,000. JLCPCB Basic |
+| D1 | onsemi SRV05-4MR6T1G | Mouser 131, DigiKey 52,500, JLCPCB 1 (C604719). See below |
+| R2, R3 | UNI-ROYAL 1206W4F2201T5E | Mouser 25,000, LCSC 76,400, JLCPCB 133,445 |
+| R4, R5, R6 | UNI-ROYAL 0603WAF2201T5E | LCSC 1,200,000. JLCPCB Basic |
 | Sensor (off-board) | DRV5033AJQLPGM | Mouser 2,996, DigiKey 3,464, LCSC 4,525 |
+
+**D1 at JLCPCB:** C2901302 has the same part number but is made by TECH PUBLIC, not onsemi. Only 1 of onsemi's was in
+stock. For JLCPCB assembly, send onsemi's in, or approve a substitute after checking its datasheet. Semtech's
+SRV05-4.TCT (C13612, 77,011 in stock) is a candidate, but we haven't checked its datasheet.
+
+## Layout
+
+| Layer | Use |
+|---|---|
+| Top | Parts, GND pour, MOT2 pour |
+| Inner 1 | 5V pour |
+| Inner 2 | Encoder, light kit and Hall signals, GND pour |
+| Bottom | GND pour, MOT1 pour, RTR_LIMIT |
+
+The inner 2 paths for the encoder and most of the light kit lines are adapted from Greg Hulette's
+[PeriscopeLifter](https://github.com/greghulette/PeriscopeLifter) rotary board. They start after our protection resistors.
+
+- **Keep signals and 5V off the outer layers under the screw heads.** Only GND is there, so a metal screw that wears
+  through the solder mask can't short anything. Greg's top layer is 5V, so don't copy that.
+- **The motor pours stay on the outer layers.** They are 1.6 mm or wider. Greg's 0.5 mm inner tracks are thin for a motor
+  that draws up to 5 A when stalled.
+
+## Review for v1.0 (2026-12-29)
+
+| Check | Result |
+|---|---|
+| `stackup check --locked`, PCB sync, DRC | No findings, in sync, 0 violations, 0 unconnected |
+| Simulations | All limits met (`hall_input.py`, `reversed_ribbon.py`) |
+| J1 against TE's drawing | Pitch, pin 1 and housing match. Our holes are 1.0 mm and TE asks for 0.89 ±0.08 mm. The pins are 0.79 mm at most, so they fit and solder normally |
+| J3 against JST's drawing | Pitch, pin 1 and holes match (0.95 mm, JST allows 0.9 to 1.0 mm) |
+| D1 against onsemi's datasheet | Pin numbers match. onsemi says its TSOP-6 fits a SOT-23-6 footprint |
+| J2 | KiCad's standard 2.54 mm header footprint with 1.0 mm holes. Würth's drawing couldn't be downloaded, so it isn't checked against that |
+| Motor pours at 5 A (stalled) | About 24 °C rise at the 1.65 mm neck, by the IPC-2221 formula. J1's 1 A contacts are the weak point, not the board |
+| Fiducials and test points | None. The finest pitch is 0.95 mm, and every net can be probed at a connector or a resistor |
 
 ## Open items
 
 - [x] **Ribbon cable:** the original lifter, the cable and the installed rotary board (Greg's version 1.0) all match this
-      design (photos, 2026-12-29). The brown wire is at the ENB end of both connectors, so lifter pin n reaches J1 pin 11-n.
-- [ ] **Ribbon label:** print "brown wire at ENB" beside J1, and the same on the lifter board.
+      design (photos, 2026-12-29). The same edge wire is at the ENB end of both connectors, so lifter pin n reaches J1 pin 11-n.
+- [ ] **Ribbon label:** the back of the board says "Same edge wire at ENB on both boards". Print the same on the lifter
+      board. Don't name a color: ribbon cables vary.
 - [ ] **Stock lifter pull-up:** find out whether the current ESP32 lifter board has a pull-up on
       RTR_LIMIT, and to what voltage. The firmware turns on the internal one.
 - [x] **J1 fit:** the footprint is now drawn from TE's drawing (`PCB/datasheets/TE-1761607.pdf`). The holes are where
@@ -101,9 +141,9 @@ datasheet gives only 45 kΩ typical.
 - [ ] **J1 current:** TE rates it at 1 A per contact, and each motor lead uses one contact. Pololu
       lists the 12 V rotary motor (#4847) at 0.3 A with no load and 5.0 A stalled. Measure the running current.
 - [ ] **J3 clearance:** its front edge crosses the board edge. Check the plug clears the printed mount.
-- [ ] **Place the new parts:** D1 and R2 to R6 are synced but parked to the right of the board. Place them between
-      J1 and J2.
-- [ ] **Layout:** route it, add ground pours, labels and logo. It was created as a 2-layer board; the
-      original has 4.
+- [x] **Place the new parts:** R2 to R5 sit right below J1, so a reversed ribbon's motor voltage stops at R2 and R3. D1 is
+      just below them. R6 is at the top of the ring, on the way to J2.
+- [x] **Routing:** 4 layers, like Greg's board. See [Layout](#layout).
+- [x] **Silkscreen:** title, version, date, credits and pin labels are on. Update the version and date for each order.
 - [ ] **Bench:** set the firmware's rotary limit polarity, measure the magnet's trigger width, and check
       that homing repeats in both directions with the motor running.

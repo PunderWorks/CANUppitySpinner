@@ -160,7 +160,7 @@ Nothing here has been compiled for the S3 yet.
 - **Route it:** 4 layers, signal / GND / PWR / signal. Jessica is routing it. Net classes for power, USB and CAN are set. The regulator's
   VIN, SW and GND loop comes first (AP64500 datasheet, Figure 32), then thermal vias and copper for U_5V, Q_REV,
   U_3V3 and both motor drivers.
-- **Silkscreen:** plug labels, motor wire colors, "brown wire at ENB", polarity, board name and revision. The default
+- **Silkscreen:** plug labels, motor wire colors, "same edge wire at ENB on both boards", polarity, board name and revision. The default
   labels overlap and cause all the current DRC warnings.
 - **3D models** are missing for the 12 V and button parts, the regulator and the status LED.
 
@@ -195,7 +195,7 @@ such resistors,** so with one of those only the [firmware check](#firmware-chang
 | Screw holes, seen from the front | centers 21.9 and 59.65 mm from the left edge (37.75 mm apart) |
 | Hole height | center 2.3 to 2.4 mm above the bottom edge, hole about 3.4 mm, from the first photo. Judged by eye as 3 mm with the screws in. Greg's older board has 3.5 mm |
 | Screw size | 3 mm |
-| Ribbon cable | brown wire at the ENB end of both boards, so lifter pin n reaches rotary pin 11-n as designed (photos) |
+| Ribbon cable | same edge wire at the ENB end of both boards, so lifter pin n reaches rotary pin 11-n as designed (photos) |
 | Rotary board | Greg's, version 1.0. Its labels match our J1 pinout |
 | Ribbon connector | top edge, center 41.5 mm from the left, housing overhanging the edge (photo, within about 1 mm) |
 | Wi-Fi module | center 21 mm from the left, antenna overhanging the top edge by about 5 mm (photo) |
