@@ -4,7 +4,7 @@ Two PCBs for an R2-D2 periscope lifter. Read the board's README before changing 
 there instead of re-deciding them:
 
 - `PCB/rotary/`: ribbon to motor, encoder, light kit and Hall home sensor. v1.0 routed and reviewed, not ordered yet.
-- `PCB/lifter/`: our own ESP32-S3 controller with CAN and UART. v1.0 routed, not reviewed or ordered yet.
+- `PCB/lifter/`: our own ESP32-S3 controller with CAN and UART. v1.0 routed and reviewed, not ordered yet.
 - `PCB/libraries/stackup/parts.kdl`: parts shared by both boards.
 - `PCB/datasheets/`: manufacturer datasheets, with sources in `manifest.json`.
 - `scripts/spice/`: simulations. `scripts/pcb/`: the one-time placement scripts, 3D models we drew ourselves and the production file export.

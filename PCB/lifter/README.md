@@ -5,7 +5,8 @@ the R2UppitySpinner_ALT firmware with a new pin map, keeps the original's off-bo
 behavior, and adds CAN and a two-way UART.
 
 **Status:** the circuit is complete in [stackup/](stackup/board.kdl). The KiCad board is routed, with every
-part on the front, and DRC is clean. It still needs its pre-order review: see [Still to do](#still-to-do).
+part on the front, and DRC is clean. It has had its [pre-order review](#review-for-v10-2026-12-30), and
+a few items are [still to do](#still-to-do).
 
 ## Decisions
 
@@ -177,8 +178,8 @@ Nothing here has been compiled for the S3 yet.
 | In2 (PWR) | 5V, with a 3V3 island from U_3V3 to under the module, and a 12V island from Q_REV to both drivers. Keep tracks off it |
 | B.Cu | GND, with 12V_IN under Q_REV, both rotary motor outputs along the ribbon plug and one lifter motor output |
 
-- **Keep signals out of the power and motor pours.** The narrowest parts of the motor paths are 0.76 to 0.89 mm, at the
-  driver pins.
+- **Keep signals out of the power and motor pours.** The narrowest parts of the motor paths are 0.7 to 0.9 mm: at the
+  driver pins, and in RMOT1 on B.Cu near (144.9, 63), where a second path runs beside it. Keep vias and tracks out of the pours.
 - **12V_IN stays clear of the left mounting screw's head.**
 - **Pads in the 12V_IN, 5V OUT and motor pours connect solidly** on the outer layers, so those plugs need a hot iron.
 - **GND vias** under U_5V's pad and beside the power capacitors carry heat and return current to In1. Stitching vias join the outer GND pours to In1. New ones must not cut or narrow the In2 pours.
@@ -199,9 +200,36 @@ The pours carry the high currents, so Power and Motor tracks are only for additi
 
 ## Still to do
 
-- **Board review:** a full pre-order review of the routed board, then renders and production files.
+- **Clearance above the board:** measure it. The ribbon plug and antenna sit 5 mm higher than on the original.
+- **Renders and production files,** then the order.
 - **Version and date:** they are on both sides of the board and in its title block. Update them for each order.
 - **QR code:** it opens this repo on GitHub, and scans from a render. Test it on the first real board.
+
+## Review for v1.0 (2026-12-30)
+
+| Check | Result |
+|---|---|
+| `stackup check --locked`, PCB sync, DRC | No findings, in sync, 0 violations, 0 unconnected |
+| Simulations | All limits met (all four scripts) |
+| Footprints against the makers' drawings | TB9051FTG, AP64500, SN74LVC3G07, DMP4015SK3, SRP7050TA, MF-NSMF, TS-1187A, the LED and the WAGOs match. The ESP32 pads are KiCad's own |
+| Pin numbers against the datasheets | TB9051FTG, AP64500 and the LED match |
+| Decoupling | Every supply pin's 100 nF is within 2 mm, and 0.7 to 1.2 mm at the drivers and the 5 V regulator |
+| Screw heads | No copper except GND within 3 mm of either hole's center, on either outer layer |
+| BOM | Every line has a part number |
+| Fiducials and test points | None. Ask the assembler to add rails with fiducials |
+
+Voltage drop in the copper, from a resistance model of the real pours, tracks and vias (0.5 oz inner copper, 60 °C):
+
+| Path | Current | Drop |
+|---|---|---|
+| 12 V plug to Q_REV | 10 A | 14 mV |
+| Q_REV to the lifter driver | 5.5 A | 54 mV |
+| Q_REV to the rotary driver | 5 A | 77 mV |
+| Lifter driver to its plug, each lead | 5.5 A (stalled) | 18 to 19 mV |
+| Rotary driver to the ribbon plug, each lead | 5 A (stalled) | 33 to 41 mV |
+| 5 V regulator to 5V OUT | 4 A | 3 mV |
+
+**Check in the placement preview:** pin 1 on the ICs, the stripes on D2, D3, D4, C16 and C21, and D7. D7's cut corner marks pin 2, not pin 1.
 
 ## Reversed ribbon
 
@@ -262,15 +290,17 @@ within 0.5 mm of the calipers.
 
 ## Parts to watch
 
-Stock checked 2026-12-27 unless noted.
+Stock checked 2026-12-30.
 
 | Part | Stock |
 |---|---|
-| TB9051FTG,EL | Mouser 3,143, DigiKey 1,381, LCSC and JLCPCB 134. The only source is Toshiba |
-| AP64500SP-13 | DigiKey 34,949, JLCPCB 5,446, LCSC 4,396, Mouser 870 |
-| SN74LVC3G07DCTR | Mouser 2,149, DigiKey 3,661, LCSC and JLCPCB 17,734 (checked 2026-12-29) |
-| IN-PI22TAT5R5G5B status LED | Mouser 10,394, DigiKey 57,919, LCSC 6,022, JLCPCB 6,100 (checked 2026-12-29) |
-| 1761607-3 ribbon header. 2-1761607-3 is the same part in blue | Mouser 352 (1,170 due 2027-01-25), DigiKey 92, LCSC and JLCPCB 0. About $7 (checked 2026-12-29) |
-| 61300611021 motor header | Mouser 9,647, DigiKey 3,717, JLCPCB 22. Any 1x6 right-angle header fits (checked 2026-12-29) |
-| WAGO 2601-1102, two per board | DigiKey 5,392, JLCPCB 6,658, Mouser 0 (3,000 due 2027-03-05) (checked 2026-12-30) |
-| SRP7050TA-3R3M | DigiKey 1,483, LCSC 20, Mouser 0 (3,199 due 2026-12-29) |
+| TB9051FTG,EL, two per board | Mouser 3,143, DigiKey 2,130, LCSC and JLCPCB 134. The only source is Toshiba |
+| AP64500SP-13 | JLCPCB 4,889, LCSC 4,518, DigiKey 2,729, Mouser 792 |
+| SN74LVC3G07DCTR | LCSC and JLCPCB 17,734, DigiKey 3,661, Mouser 2,149 |
+| SRP7050TA-3R3M | DigiKey 1,465, LCSC and JLCPCB 14, Mouser 0 |
+| SRV05-4MR6T1G, two per board | DigiKey 52,500, Mouser 131, JLCPCB 1 of onsemi's (C604719). The rest there are TECH PUBLIC's |
+| DMP4015SK3-13 | Mouser 28,604, DigiKey 5,398, LCSC and JLCPCB 200 |
+| IN-PI22TAT5R5G5B status LED | DigiKey 56,768, Mouser 10,394, JLCPCB 6,100, LCSC 6,022 |
+| 1761607-3 ribbon header. 2-1761607-3 is the same part in blue | Mouser 352 (1,170 due 2027-01-25), DigiKey 92, LCSC and JLCPCB 0. About $7 |
+| 61300611021 motor header | Mouser 9,647, DigiKey 3,717, JLCPCB 22. Any 1x6 right-angle header fits |
+| WAGO 2601-1102, two per board | JLCPCB 6,608, DigiKey 5,386, Mouser 0 (3,000 due 2027-03-05) |
